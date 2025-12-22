@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>極簡小說排版工具</title>
+    <style>
+        /* 1. CSS 變數與顏色設定 */
+        :root {
+            --primary-color: #1a73e8;
+            --secondary-color: #6c757d;
+            --text-color: #333;
+            --bg-color: #ffffff;
+            --input-bg: #f9f9f9;
+            --output-bg: #f0f8ff;
+            --shadow-color: rgba(0, 0, 0, 0.15);
+            --gradient-start: #f4f6fa;
+            --gradient-end: #e0e6f0;
+        }
+
+        /* 系統深色模式自動切換 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary-color: #4a90e2;
+                --secondary-color: #8c9299;
+                --text-color: #e0e0e0;
+                --bg-color: #1a1a1a;
+                --input-bg: #2b2b2b;
+                --output-bg: #111;
+                --shadow-color: rgba(255, 255, 255, 0.1);
+                --gradient-start: #252525;
+                --gradient-end: #0a0a0a;
+            }
+        }
+
+        /* 2. 基礎樣式與漸層背景 */
+        body { 
+            font-family: '微軟正黑體', 'Helvetica Neue', Arial, sans-serif; 
+            color: var(--text-color); 
+            margin: 0; 
+            padding: 0; 
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        /* 3. Header 區 */
+        .header {
+            background-color: var(--bg-color);
+            box-shadow: 0 2px 10px var(--shadow-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.8em;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        /* 模式圖示 - 極簡風格 */
+        .mode-icon {
+            font-size: 1.5em;
+            color: var(--primary-color);
+        }
+        
+        /* 4. 內容區與排版 */
+        .container { 
+            max-width: 1200px; 
+            margin: 20px auto; 
+            padding: 20px; 
+            padding-bottom: 120px; /* 預留底部固定按鈕空間 */
+        }
+        .comparison-area { 
+            display: flex; 
+            gap: 20px; 
+        }
+        .text-panel { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .text-panel h3 { font-size: 1.1em; color: var(--text-color); margin-top: 0; margin-bottom: 10px; }
+
+        /* 5. 輸入輸出框樣式 */
+        textarea { 
+            flex-grow: 1; 
+            width: 100%; 
+            padding: 15px; 
+            border: 1px solid #ccc; 
+            border-radius: 6px; 
+            resize: vertical; 
+            min-height: 350px; 
+            font-size: 1.05em; 
+            line-height: 1.7; 
+            box-sizing: border-box; 
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            transition: background-color 0.3s, border-color 0.3s;
+            font-family: '微軟正黑體', 'Helvetica Neue', Arial, sans-serif;
+        }
+        #output-text { 
+            background-color: var(--output-bg);
+        } 
+
+        /* 6. 底部操作與設定整合欄 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background-color: var(--bg-color);
+            box-shadow: 0 -2px 10px var(--shadow-color);
+            padding: 10px 0;
+        }
+        
+        /* 設定切換區 - 美化重點 */
+        .settings-bar {
+            display: flex;
+            justify-content: center;
+            padding: 5px 20px;
+            margin-bottom: 5px;
+            gap: 40px; /* 增加大組間距 */
+        }
+        .setting-group {
+            display: flex;
+            gap: 30px; /* 增加組內項目間距 */
+            align-items: center;
+            padding: 5px 0;
+        }
+        .setting-group h4 {
+            margin: 0 10px 0 0;
+            color: var(--primary-color);
+            font-size: 1em;
+            font-weight: 700;
+            min-width: 60px; /* 確保標題空間 */
+        }
+        
+        .setting-item {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .setting-item label:first-child {
+            margin-right: 5px;
+        }
+        
+        /* 極簡切換開關樣式 (Toggle Switch) - 保持不變 */
+        .switch { position: relative; display: inline-block; width: 40px; height: 24px; margin-left: 10px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--secondary-color); transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        /* 7. 底部操作功能區 */
+        .action-buttons { 
+            display: flex; 
+            justify-content: center; 
+            gap: 15px; 
+            padding: 5px 15px; 
+        }
+        .btn { 
+            padding: 12px 20px; /* 增加高度 */
+            font-size: 1em; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 6px; 
+            transition: background-color 0.3s, transform 0.1s; 
+            font-weight: bold; 
+            height: 48px; /* 統一按鈕高度 */
+        }
+        .btn-primary { background-color: var(--primary-color); color: white; flex-grow: 1; max-width: 250px; }
+        .btn-secondary { background-color: var(--secondary-color); color: white; flex-grow: 1; max-width: 250px; }
+        .btn-primary:hover, .btn-secondary:hover { opacity: 0.9; }
+        .btn:active { transform: scale(0.98); }
+
+        /* 8. Toast 提示框 - 保持不變 */
+        #toast {
+            visibility: hidden; 
+            min-width: 250px; 
+            background-color: #333; 
+            color: #fff; 
+            text-align: center; 
+            border-radius: 6px; 
+            padding: 16px; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 50%; 
+            bottom: 30px; 
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* 9. 手機適應性 (Mobile Responsiveness) */
+        @media (max-width: 800px) {
+            .header { padding: 10px 15px; }
+            .header h1 { font-size: 1.4em; }
+            .container { margin: 10px auto; padding: 10px; }
+            .comparison-area { flex-direction: column; }
+            
+            /* 手機版設定欄：設定項目垂直排列，更節省空間 */
+            .settings-bar { 
+                flex-direction: column; /* 垂直堆疊兩組 */
+                gap: 5px; /* 減少組間距 */
+                padding: 10px 5px; 
+                align-items: flex-start;
+            }
+            .setting-group {
+                gap: 20px; /* 減少組內項目間距 */
+                width: 100%;
+                justify-content: space-around; /* 讓組內的項目平均分散 */
+                padding: 5px 0;
+            }
+            .setting-group h4 {
+                display: none; /* 手機版隱藏組標題，更簡潔 */
+            }
+
+            .setting-item { margin: 0; font-size: 0.9em; }
+            
+            /* 操作按鈕手機版平均佔據寬度 */
+            .action-buttons { 
+                flex-direction: row; 
+                gap: 10px; 
+                padding: 10px 15px;
+            }
+            .btn {
+                flex-grow: 1;
+                max-width: 50%;
+                height: 48px;
+                padding: 10px 15px;
+            }
+        }
+        
+        /* 寬螢幕下設定欄樣式微調 */
+        @media (min-width: 801px) {
+            .settings-bar {
+                max-width: 850px; 
+            }
+            .setting-group {
+                background-color: var(--input-bg);
+                border-radius: 6px;
+                padding: 10px 25px;
+                box-shadow: 0 1px 3px var(--shadow-color);
+            }
+            .action-buttons {
+                max-width: 550px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="header">
+        <h1>🖊️ 小說排版工具</h1>
+        <div class="mode-icon" id="mode-icon"></div>
+    </div>
+
+    <div class="container">
+        <div class="comparison-area">
+            <div class="text-panel">
+                <h3>輸入區</h3>
+                <textarea id="input-text" placeholder="貼上您的文本草稿。"></textarea>
+            </div>
+            <div class="text-panel">
+                <h3>結果區</h3>
+                <textarea id="output-text" readonly placeholder="點擊「套用格式並複製」後，結果將自動顯示並複製。"></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bottom-bar">
+        
+        <div class="settings-bar">
+            <div class="setting-group">
+                <h4>語文修正</h4>
+                <div class="setting-item">
+                    <label for="fix-punctuation">標點全形</label>
+                    <label class="switch">
+                        <input type="checkbox" id="fix-punctuation" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label for="convert-to-traditional">簡轉繁</label>
+                    <label class="switch">
+                        <input type="checkbox" id="convert-to-traditional" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <h4>段落格式</h4>
+                <div class="setting-item">
+                    <label for="empty-line-setting">空一列</label>
+                    <label class="switch">
+                        <input type="checkbox" id="empty-line-setting" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label for="indent-setting">空兩格</label>
+                    <label class="switch">
+                        <input type="checkbox" id="indent-setting" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="removeAllFormatting()">清除所有格式</button>
+            <button class="btn btn-primary" onclick="applyFormatting()">套用格式並複製</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // 核心 JavaScript 邏輯
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // 設置初始模式圖示
+            updateModeIcon();
+            // 監聽系統模式變化
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateModeIcon);
+            }
+        });
+
+        /**
+         * 根據系統設置更新模式圖示 (極簡風格)
+         */
+        function updateModeIcon() {
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const iconElement = document.getElementById('mode-icon');
+            // 極簡圖示
+            iconElement.textContent = prefersDark ? '🌙' : '☀️'; 
+        }
+
+        /**
+         * 顯示短暫停留的提示訊息 (Toast Notification)
+         * @param {string} message - 要顯示的訊息
+         */
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.classList.add("show");
+            
+            // 短暫停留 3 秒後自動消失
+            setTimeout(function(){ 
+                toast.classList.remove("show"); 
+            }, 3000);
+        }
+
+        /**
+         * 核心排版函式：依據當前切換開關狀態套用格式
+         * @param {boolean} cleanMode 是否強制執行移除格式的清理模式
+         */
+        function applyFormatting(cleanMode = false) {
+            let text = document.getElementById('input-text').value;
+
+            if (!text.trim()) {
+                document.getElementById('output-text').value = "請先在輸入框貼上您的文本。";
+                return;
+            }
+
+            // 1. 取得設定狀態
+            const fixPunctuation = document.getElementById('fix-punctuation').checked || cleanMode;
+            const convertToTraditional = document.getElementById('convert-to-traditional').checked || cleanMode;
+            
+            // 空行與縮進，若為 cleanMode 則強制為 false (移除)
+            const addEmptyLine = cleanMode ? false : document.getElementById('empty-line-setting').checked;
+            const addIndent = cleanMode ? false : document.getElementById('indent-setting').checked;
+
+
+            // --- 2. 清理與修訂 ---
+            
+            // 標準化換行符，並移除各種非標準空格
+            text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n'); 
+            text = text.replace(/[\uFEFF\xA0\u2000-\u200A\u202F\u205F\u3000]/g, ' '); 
+
+            // 簡繁轉換 (假設此處有 function call)
+            if (convertToTraditional) {
+                // text = convertS2T(text); 
+            }
+            
+            // 修正標點 
+            if (fixPunctuation) {
+                // 半形轉全形（常見符號）
+                text = text.replace(/,/g, '，').replace(/\./g, '。').replace(/!/g, '！').replace(/\?/g, '？')
+                           .replace(/:/g, '：').replace(/;/g, '；');
+                
+                // 刪節號優化：標準化為「……」（佔兩個字元空間，六個點）
+                // 邏輯：找到三個或更多的連續點（.或。或…），替換為「……」
+                text = text.replace(/([.]{3,}|[。]{3,}|…{1,})/g, '……'); 
+                // 處理點與空格的非標準組合，確保修正
+                text = text.replace(/(\.\s?){3,}/g, '……'); 
+                
+                // 破折號 (兩個半形橫線或更長轉成兩個標準全形)
+                text = text.replace(/-{2,}/g, '——');
+                
+                // 引號修正 
+                text = text.replace(/"(.*?)"/g, '「$1」');
+            }
+
+
+            // --- 3. 段落格式處理 ---
+
+            // 3.1 處理縮進 (齊頭優先)
+            text = text.replace(/^[ 　]+/gm, ''); // 移除所有行開頭的半形/全形空格
+
+            if (addIndent) {
+                // 加入開頭空兩格 (只對非空行)
+                text = text.replace(/^(?!\s*$)(.)/gm, '　　$1'); 
+            }
+
+            // 3.2 處理空行
+            
+            // 規範化多餘空行 (\n\n\n+ => \n\n)
+            text = text.replace(/\n{3,}/g, '\n\n'); 
+            
+            if (addEmptyLine) {
+                 // 確保單一空行：拆分成行，濾掉完全空白行，再以 '空行' 重新組合
+                const lines = text.split('\n').filter(line => line.trim() !== '');
+                text = lines.join('\n\n'); 
+            } else {
+                // 移除所有空行：將所有 '段落結束 + 空行' (\n\n) 替換為 '段落結束' (\n)
+                text = text.replace(/\n\n/g, '\n');
+            }
+            
+            document.getElementById('output-text').value = text;
+            
+            // 4. 自動複製結果並提示
+            copyResult(true); 
+        }
+
+        /**
+         * 「移除格式 (清理)」按鈕的專屬處理
+         */
+        function removeAllFormatting() {
+            // 强制將所有格式切換為關閉狀態
+            document.getElementById('empty-line-setting').checked = false;
+            document.getElementById('indent-setting').checked = false;
+            
+            // 執行排版，並將 cleanMode 設為 true
+            applyFormatting(true);
+            showToast("✅ 所有格式已移除，文本已清理並複製。");
+        }
+
+        /**
+         * 複製結果
+         * @param {boolean} showToastOnSuccess - 是否在成功複製後顯示 Toast 提示
+         */
+        function copyResult(showToastOnSuccess = false) {
+            const output = document.getElementById('output-text');
+            if (output.value) {
+                output.select();
+                output.setSelectionRange(0, 99999); 
+                
+                try {
+                    // 使用最新的 Clipboard API
+                    navigator.clipboard.writeText(output.value).then(() => {
+                        if (showToastOnSuccess) {
+                            showToast("✅ 排版結果已成功複製到剪貼簿！");
+                        }
+                    }).catch(err => {
+                        // 如果 Clipboard API 失敗，退回使用 execCommand
+                        document.execCommand("copy");
+                        if (showToastOnSuccess) {
+                             showToast("✅ 排版結果已成功複製到剪貼簿！(Fallback)");
+                        }
+                    });
+
+                } catch (err) {
+                    // 最終 fallback
+                    document.execCommand("copy");
+                    if (showToastOnSuccess) {
+                        showToast("✅ 排版結果已成功複製到剪貼簿！(Fallback)");
+                    }
+                }
+            } else {
+                if (showToastOnSuccess) {
+                    showToast("請先貼上文本並套用格式。");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
