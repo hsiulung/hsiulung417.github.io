@@ -23,5 +23,5 @@
 
 ## 計時與專注（2）
 
-12. [Zen Timer 極簡倒數計時器](https://hsiulung.github.io/hsiulung417.github.io/count-down.html)（`count-down.html`）：採用 Web Worker 避免背景分頁降頻，支援多組預設時段自動接續、鬧鈴、桌面通知與淺／深色模式。
-13. [番茄鐘 V1.0](https://hsiulung.github.io/hsiulung417.github.io/%E7%95%AA%E8%8C%84%E9%90%98_V1.0.html)（`番茄鐘_V1.0.html`）：測試用，聲音播放仍有若干小 bug。
+12. [Zen Timer 極簡倒數計時器](https://hsiulung.github.io/hsiulung417.github.io/count-down.html)（`count-down.html`）：支援「指定時間」與「倒數時長」雙模式、進度條、暫停／繼續、快速延長（+1／+5 分）、貪睡、備註標籤與 Web Worker 精準計時。
+13. [Tomodoro 番茄鐘](https://hsiulung.github.io/hsiulung417.github.io/tomodoro/)（`tomodoro/`）：改編並中文化自 MIT 開源專案 [`lazy-guy/tomodoro`](https://github.com/lazy-guy/tomodoro)，支援子母畫面（PiP）、Web Audio 白噪音與結束提示音、任務與統計圖表、多主題切換與離線 PWA 運作。

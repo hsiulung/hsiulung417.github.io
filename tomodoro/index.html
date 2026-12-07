@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Tomodoro 番茄鐘</title>
+		<link rel="stylesheet" href="./index.css" />
+		<link rel="apple-touch-icon" sizes="180x180" href="./icons/appletouch.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon.png" />
+		<link rel="manifest" href="./site.webmanifest" />
+		<meta name="theme-color" id="theme-meta" content="#222233" />
+	</head>
+	<body>
+		<button id="menubtn" title="開啟設定"></button>
+		<div id="taskswitcher">
+			<button id="statbtn" title="檢視專注統計">
+				<span id="statline1"></span>
+				<span id="statline2"></span>
+				<span id="statline3"></span>
+			</button>
+			<select name="task" id="task-select" title="切換任務"></select>
+			<div id="no-task-title" title="目前沒有任務">Tomodoro</div>
+			<button id="managetaskbtn" title="管理任務">
+				<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+					<path
+						d="M6 34.5V42h7.5l22.13-22.13-7.5-7.5L6 34.5zm35.41-20.41c.78-.78.78-2.05 0-2.83l-4.67-4.67c-.78-.78-2.05-.78-2.83 0l-3.66 3.66 7.5 7.5 3.66-3.66z"
+					/>
+				</svg>
+			</button>
+		</div>
+		<button id="popupbtn" title="切換子母畫面（PiP）">
+			<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+				<path
+					d="M38 14H22v12h16V14zm4-8H6c-2.21 0-4 1.79-4 4v28c0 2.21 1.79 3.96 4 3.96h36c2.21 0 4-1.76 4-3.96V10c0-2.21-1.79-4-4-4zm0 32.03H6V9.97h36v28.06z"
+				/>
+			</svg>
+		</button>
+		<main id="main">
+			<div id="timer" class="t-focus">
+				<svg id="ring" viewbox="0 0 100 100">
+					<circle id="secondary" cx="50" cy="50" r="48" fill="none" />
+					<circle id="progress" cx="50" cy="50" r="48" fill="none" pathlength="100" />
+				</svg>
+				<div id="time"></div>
+
+				<div id="status">
+					<span id="s-focus">專注</span>
+					<span id="s-short">短休息</span>
+					<span id="s-long">長休息</span>
+				</div>
+				<button id="pauseplay" class="paused" title="開始計時">
+					<svg id="playing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+						<path
+							d="M18 32h4V16h-4v16zm6-28C12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20S35.05 4 24 4zm0 36c-8.82 0-16-7.18-16-16S15.18 8 24 8s16 7.18 16 16-7.18 16-16 16zm2-8h4V16h-4v16z"
+						/>
+					</svg>
+					<svg id="paused" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+						<path
+							d="M20 33l12-9-12-9v18zm4-29C12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20S35.05 4 24 4zm0 36c-8.82 0-16-7.18-16-16S15.18 8 24 8s16 7.18 16 16-7.18 16-16 16z"
+						/>
+					</svg>
+				</button>
+			</div>
+			<button id="resetround" title="重置目前回合">
+				<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+					<path d="M12 12h4v24h-4zm7 12l17 12V12z" />
+				</svg>
+			</button>
+			<div id="roundno" title="目前專注回合數"></div>
+			<div id="slider-container">
+				<div id="slider-overlay" class="disabled">
+					<span id="volume-value">80</span>
+					<input type="range" orient="vertical" id="volume-slider" min="0" max="100" step="1" value="80" />
+				</div>
+				<button id="volume-button" title="調整白噪音音量">
+					<svg id="volume-icon" class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+						<path
+							d="M560-131v-82q90-26 145-100t55-168q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm440 40v-322q47 22 73.5 66t26.5 96q0 51-26.5 94.5T560-320ZM400-606l-86 86H200v80h114l86 86v-252ZM300-480Z"
+						/>
+					</svg>
+					<svg
+						id="volume-muted-icon"
+						class="svg-icon"
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 -960 960 960"
+					>
+						<path
+							xmlns="http://www.w3.org/2000/svg"
+							d="M792-56 671-177q-25 16-53 27.5T560-131v-82q14-5 27.5-10t25.5-12L480-368v208L280-360H120v-240h128L56-792l56-56 736 736-56 56Zm-8-232-58-58q17-31 25.5-65t8.5-70q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 53-14.5 102T784-288ZM650-422l-90-90v-130q47 22 73.5 66t26.5 96q0 15-2.5 29.5T650-422ZM480-592 376-696l104-104v208Zm-80 238v-94l-72-72H200v80h114l86 86Zm-36-130Z"
+						/>
+					</svg>
+				</button>
+			</div>
+			<button id="next" title="下一回合">
+				<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+					<path d="M12 36l17-12-17-12v24zm20-24v24h4V12h-4z" />
+				</svg>
+			</button>
+		</main>
+		<div id="menu" class="scrollbar">
+			<div class="menu-title">Tomodoro 設定</div>
+			<div class="content">
+				<section class="section">
+					<h2>計時器</h2>
+					<div class="setting">
+						<label for="focus-input">專注時間：<span></span></label>
+						<div class="input-holder">
+							<button class="ibtn" id="focus-dec">-</button>
+							<input type="number" name="focus-input" id="focus-input" min="1" max="180" />
+							<button class="ibtn" id="focus-inc">+</button>
+							分鐘
+						</div>
+					</div>
+					<div class="setting">
+						<label for="short-input">短休息：<span></span></label>
+						<div class="input-holder">
+							<button class="ibtn" id="short-dec">-</button>
+							<input type="number" name="short-input" id="short-input" min="1" max="180" />
+							<button class="ibtn" id="short-inc">+</button>
+							分鐘
+						</div>
+					</div>
+					<div class="setting">
+						<label for="long-input">長休息：<span></span></label>
+						<div class="input-holder">
+							<button class="ibtn" id="long-dec">-</button>
+							<input type="number" name="long-input" id="long-input" min="1" max="180" />
+							<button class="ibtn" id="long-inc">+</button>
+							分鐘
+						</div>
+					</div>
+					<div class="setting">
+						<label for="rounds-input">長休息間隔</label>
+						<br />
+						每次長休息前的專注回合數。
+						<div class="input-holder">
+							<button class="ibtn" id="rounds-dec">-</button>
+							<input type="number" name="rounds-input" id="rounds-input" min="1" max="18" />
+							<button class="ibtn" id="rounds-inc">+</button>
+							回合
+						</div>
+					</div>
+				</section>
+				<section class="section">
+					<h2>外觀主題</h2>
+					<div class="setting">
+						<label for="theme-select">主題模式：</label>
+						<select name="theme" id="theme-select" title="主題模式">
+							<option value="dark" id="t-dark" selected>深色</option>
+							<option value="black" id="t-black">純黑</option>
+							<option value="light" id="t-light">淺色</option>
+							<option value="white" id="t-white">純白</option>
+						</select>
+					</div>
+					<div class="setting" id="accents">
+						<h3>強調色：</h3>
+						<div id="colors"></div>
+					</div>
+				</section>
+				<section class="section">
+					<h2>聲音與通知</h2>
+					<div class="setting">
+						<label for="notif-select">結束提醒與通知：</label>
+						<select name="notif" id="notif-select" title="通知設定">
+							<option value="enabled">開啟（含提示音）</option>
+							<option value="silent">僅桌面通知（靜音）</option>
+							<option value="disabled">關閉</option>
+						</select>
+						<br /><br />
+						請確認瀏覽器已允許本網站發送通知與播放音效。
+					</div>
+					<div class="setting">
+						<label for="audio-select">白噪音：</label>
+						<select name="audio" id="audio-select" title="白噪音設定">
+							<option value="disabled" selected>關閉</option>
+							<option value="noise">開啟</option>
+						</select>
+						<br /><br />
+						開啟後將在專注回合自動播放柔和白噪音。
+					</div>
+				</section>
+				<section class="section">
+					<h2>自動接續</h2>
+					<div class="setting">
+						<label for="auto-start-focus">自動開始專注：</label>
+						<select name="auto-start-focus" id="auto-start-focus" title="休息結束後自動開始專注">
+							<option value="true">開啟</option>
+							<option value="false">關閉</option>
+						</select>
+						<br /><br />
+						休息回合結束後自動開始下一段專注計時。
+					</div>
+					<div class="setting">
+						<label for="auto-start-break">自動開始休息：</label>
+						<select name="auto-start-break" id="auto-start-break" title="專注結束後自動開始休息">
+							<option value="true">開啟</option>
+							<option value="false">關閉</option>
+						</select>
+						<br /><br />
+						專注回合結束後自動進入休息計時。
+						<br />
+						暫停狀態下手動切換回合時不會觸發自動開始。
+					</div>
+				</section>
+				<section class="section">
+					<h2>子母畫面（PiP）</h2>
+					<div class="setting">
+						<label for="pip-method-select">PiP 模式：</label>
+						<select name="pip-method-select" id="pip-method-select" title="子母畫面模式">
+							<option value="documentPictureInPicture" selected>Document Picture-in-Picture</option>
+							<option value="canvas">Canvas 畫布模式</option>
+						</select>
+						<br /><br />
+						子母畫面可讓計時器永遠浮動在其他視窗最上層。
+						<br />
+						Document PiP 支援 Chrome / Edge 等 Chromium 瀏覽器；Canvas 模式可作為其他瀏覽器的備援方案。
+						<br />
+						<b>切換模式後需重新整理頁面才會生效。</b>
+					</div>
+					<div class="setting">
+						<label for="pip-restore-select">雙擊還原視窗：</label>
+						<select name="pip-restore-select" id="pip-restore-select" title="雙擊子母畫面還原">
+							<option value="disabled" selected>關閉</option>
+							<option value="enabled">開啟</option>
+						</select>
+						<br /><br />
+						雙擊子母畫面視窗即可返回主視窗（僅適用 Document PiP 模式）。
+					</div>
+				</section>
+				<section class="section">
+					<h2>備份與還原</h2>
+					<button id="create-backup" class="hover-shadow">匯出備份 (JSON)</button>
+					<label for="backup-restore" id="backup-restore-label" class="hover-shadow"
+						><input type="file" accept=".json" id="backup-restore" />匯入還原備份</label
+					>
+				</section>
+				<section class="section">
+					<h2>關於 Tomodoro</h2>
+					<div id="about-desc">
+						Tomodoro 為採用 MIT 授權條款之開源網頁番茄鐘（原專案由 lazy-guy 開發），支援離線運作、子母畫面、白噪音與任務統計，此版本已進行繁體中文化與結束提示音強化。
+					</div>
+					<a href="../index.html" class="button-link hover-shadow">
+						← 返回工具總覽
+					</a>
+					<a
+						href="https://github.com/lazy-guy/tomodoro"
+						id="github-link"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="button-link hover-shadow"
+					>
+						<img alt="GitHub" src="./GitHub-Mark-64px.png" />
+						原開源專案 GitHub
+					</a>
+					<a href="https://ko-fi.com/Z8Z6E84CZ" target="_blank" rel="noopener noreferrer" id="kofi-link">
+						<img
+							height="36"
+							style="border: 0px; height: 36px"
+							src="https://cdn.ko-fi.com/cdn/kofi2.png?v=3"
+							alt="贊助原作者 ko-fi.com"
+						/>
+					</a>
+				</section>
+				<section class="section">
+					<h2>關於子母畫面模式</h2>
+					Tomodoro 可直接在瀏覽器內啟用置頂懸浮（Picture-in-Picture）模式，不需額外安裝桌面程式。<br />
+					在 Chrome / Edge 桌面版可直接使用 Document PiP 視窗；在 Firefox 桌面版切換為 Canvas 模式後，於影片上按右鍵選擇「以子母畫面觀看」即可懸浮。<br />
+					在 Android 版 Chrome 使用 Canvas 模式時，將影片切換為全螢幕後回到桌面即可觸發子母畫面。
+				</section>
+			</div>
+		</div>
+		<div id="statistics" class="scrollbar">
+			<div class="menu-title">
+				專注統計
+				<button id="closestats" class="crossbtn" title="關閉統計"></button>
+			</div>
+			<div class="content">
+				<div class="setting">
+					<h3>篩選任務：</h3>
+					<div id="filters" class="scrollbar">
+						<label class="task-chip">
+							<input type="checkbox" id="all" checked />
+							<span class="chip-task-name">全部任務</span>
+						</label>
+					</div>
+				</div>
+				<div class="setting">
+					<label for="stat-time-select">統計區間：</label>
+					<select id="stat-time-select">
+						<option value="0">今天</option>
+						<option value="1">過去 24 小時</option>
+						<option value="7" selected>過去 7 天</option>
+						<option value="365">過去一年</option>
+						<option value="all">全部時間</option>
+					</select>
+				</div>
+				<br /><br />
+				<h2>總覽</h2>
+				<div id="stat-summary" class="remark">
+					你累計專注了
+					<span id="stat-summary-total"></span>，
+					共完成
+					<span id="stat-summary-rounds"></span>
+					個專注回合，平均每回合
+					<span id="stat-summary-average"></span>。
+					<br /><br />
+					最短回合：<span id="stat-summary-shortest"></span>
+					<br />
+					最長回合：<span id="stat-summary-longest"></span>
+				</div>
+				<h2>時間分佈：</h2>
+				<div id="pie-container">
+					<div id="pie">
+						<svg viewbox="0 0 120 120"></svg>
+					</div>
+					<div id="pie-card-container" class="scrollbar"></div>
+				</div>
+				<h2>各任務專注時間：</h2>
+				<div id="timespent" class="stat-chart scrollbar"></div>
+				<br /><br />
+				<h2>各時段專注分佈（每 6 小時）：</h2>
+				<div id="timesixhourly" class="stat-chart scrollbar">
+					<div class="task-bar-container">
+						<div class="legend">00:00 - 06:00</div>
+						<div class="bar-container">
+							<div class="bar" id="hourly-0-6">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">06:00 - 12:00</div>
+						<div class="bar-container">
+							<div class="bar" id="hourly-6-12">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">12:00 - 18:00</div>
+						<div class="bar-container">
+							<div class="bar" id="hourly-12-18">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">18:00 - 24:00</div>
+						<div class="bar-container">
+							<div class="bar" id="hourly-18-24">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="remark-hourly" class="remark">
+					你最高效的時段為 <span class="remark-value"></span>
+				</div>
+				<h2>每週各日專注分佈：</h2>
+				<div id="timedaily" class="stat-chart scrollbar">
+					<div class="task-bar-container">
+						<div class="legend">週一</div>
+						<div class="bar-container">
+							<div class="bar" id="day-monday">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">週二</div>
+						<div class="bar-container">
+							<div class="bar" id="day-tuesday">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">週三</div>
+						<div class="bar-container">
+							<div class="bar" id="day-wednesday">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">週四</div>
+						<div class="bar-container">
+							<div class="bar" id="day-thursday">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">週五</div>
+						<div class="bar-container">
+							<div class="bar" id="day-friday">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">週六</div>
+						<div class="bar-container">
+							<div class="bar" id="day-saturday">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">週日</div>
+						<div class="bar-container">
+							<div class="bar" id="day-sunday">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="remark-daily" class="remark">
+					你最常專注的日子是 <span class="remark-value"></span>
+				</div>
+				<h2>每月專注分佈：</h2>
+				<div id="timemonthly" class="stat-chart scrollbar">
+					<div class="task-bar-container">
+						<div class="legend">1 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-january">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">2 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-february">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">3 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-march">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">4 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-april">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">5 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-may">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">6 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-june">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">7 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-july">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">8 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-august">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">9 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-september">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">10 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-october">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">11 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-november">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">12 月</div>
+						<div class="bar-container">
+							<div class="bar" id="month-december">
+								<div class="stat-value">00:00</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="remark-monthly" class="remark">
+					你最高效的月份為 <span class="remark-value"></span>
+				</div>
+				<details id="stat-details">
+					<summary><h2>專注回合紀錄</h2></summary>
+					<div id="round-entries"></div>
+				</details>
+			</div>
+		</div>
+		<div id="managetasks" class="scrollbar">
+			<div class="menu-title">
+				任務管理
+				<button id="closetasks" class="crossbtn" title="返回計時器"></button>
+			</div>
+			<div class="content">
+				<h2>你的任務</h2>
+				可在此新增或刪除專注任務，記錄各任務花費的時間。
+				<br /><br />
+				<div id="task-container"></div>
+				<form id="newtask" class="task">
+					<input
+						id="new-task-name"
+						name="taskname"
+						type="text"
+						min="1"
+						maxlength="25"
+						placeholder="輸入新任務名稱"
+					/>
+					<button type="submit" title="新增任務" class="crossbtn" id="new-task-btn"></button>
+				</form>
+			</div>
+		</div>
+		<div id="firstload">
+			<div id="firstloadcontent">
+				<h2>歡迎使用 Tomodoro 番茄鐘！</h2>
+				Tomodoro 是一款開源網頁番茄鐘（MIT 授權），支援子母畫面置頂（PiP）、白噪音、任務統計與離線使用。
+				<br /><br /><br />
+				<h2>主要功能</h2>
+				<ul id="new-list">
+					<li>
+						<h3>任務與專注統計</h3>
+						<div class="whats-new-desc">
+							可建立多項任務並記錄每個專注回合的時長與分佈，所有資料僅儲存在您的瀏覽器本機，並可在設定中匯出／還原備份。
+						</div>
+					</li>
+					<li>
+						<h3>白噪音與完成提示音</h3>
+						<div class="whats-new-desc">專注期間可於設定開啟柔和白噪音，回合結束時將播放提示音並發送桌面通知。</div>
+					</li>
+				</ul>
+				<br /><br />
+				<h2>關於子母畫面（PiP）模式</h2>
+				點擊右上角子母畫面按鈕即可將計時器懸浮於其他視窗最上層，無須安裝桌面應用程式。<br />
+				Chrome 與 Edge 支援 Document PiP 互動視窗；若使用 Firefox 或其他瀏覽器，可在設定中切換為「Canvas 畫布模式」並於影片右鍵選取「以子母畫面觀看」。
+			</div>
+			<button id="closeintro" class="hover-shadow">開始使用</button>
+		</div>
+		<script src="./index.js"></script>
+	</body>
+</html>
