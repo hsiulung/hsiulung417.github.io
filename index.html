@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>實用網頁小工具集</title>
+  <meta name="description" content="13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股試算與專注計時。無須安裝、資料不離本機。">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('tools-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-hover: #fcfbf8;
+      --surface-subtle: #efeae0;
+      --border: #e7e2d8;
+      --border-strong: #d3cbbe;
+      --ink: #1c2127;
+      --ink-muted: #5a6270;
+      --ink-soft: #757d8a;
+      --accent: #1f6f6d;
+      --accent-soft: #e6f2f1;
+      --accent-ink: #165150;
+
+      --cat-writing-bg: #e7f3f2;
+      --cat-writing-ink: #165957;
+      --cat-finance-bg: #f6ede2;
+      --cat-finance-ink: #8a4b16;
+      --cat-timer-bg: #e8eef6;
+      --cat-timer-ink: #274f7d;
+
+      --tag-bg: #f2efe9;
+      --tag-ink: #4b525e;
+      --shadow-sm: 0 1px 2px rgba(28, 33, 39, 0.04);
+      --shadow-md: 0 10px 24px rgba(28, 33, 39, 0.08);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #13161a;
+        --surface: #1b1f25;
+        --surface-hover: #21262e;
+        --surface-subtle: #252b33;
+        --border: #2c333d;
+        --border-strong: #3d4654;
+        --ink: #eceff4;
+        --ink-muted: #a3adbc;
+        --ink-soft: #818b9a;
+        --accent: #45b3ae;
+        --accent-soft: #1a3535;
+        --accent-ink: #7ed9d5;
+
+        --cat-writing-bg: #183232;
+        --cat-writing-ink: #6ed1cd;
+        --cat-finance-bg: #352719;
+        --cat-finance-ink: #ebb075;
+        --cat-timer-bg: #1c2c3f;
+        --cat-timer-ink: #8ab8eb;
+
+        --tag-bg: #242a32;
+        --tag-ink: #b9c2cf;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.36);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #13161a;
+      --surface: #1b1f25;
+      --surface-hover: #21262e;
+      --surface-subtle: #252b33;
+      --border: #2c333d;
+      --border-strong: #3d4654;
+      --ink: #eceff4;
+      --ink-muted: #a3adbc;
+      --ink-soft: #818b9a;
+      --accent: #45b3ae;
+      --accent-soft: #1a3535;
+      --accent-ink: #7ed9d5;
+
+      --cat-writing-bg: #183232;
+      --cat-writing-ink: #6ed1cd;
+      --cat-finance-bg: #352719;
+      --cat-finance-ink: #ebb075;
+      --cat-timer-bg: #1c2c3f;
+      --cat-timer-ink: #8ab8eb;
+
+      --tag-bg: #242a32;
+      --tag-ink: #b9c2cf;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.25rem 1.5rem 4rem;
+    }
+
+    /* Header */
+    .site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-copy h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .header-copy p {
+      margin: 0;
+      max-width: 660px;
+      font-size: 0.975rem;
+      color: var(--ink-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      flex-shrink: 0;
+      padding-top: 0.25rem;
+    }
+
+    .icon-btn,
+    .repo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 38px;
+      padding: 0 0.875rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover,
+    .repo-link:hover {
+      border-color: var(--border-strong);
+      background-color: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:focus-visible,
+    .repo-link:focus-visible,
+    .filter-btn:focus-visible,
+    .search-input:focus-visible,
+    .clear-search:focus-visible,
+    .reset-btn:focus-visible,
+    .card-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Controls Bar */
+    .controls {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.875rem;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 300px;
+      max-width: 460px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.875rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-soft);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 4.25rem 0 2.6rem;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-soft);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .kbd-hint {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0.1rem 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 0.55rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .clear-search:hover {
+      color: var(--ink);
+    }
+
+    .search-box.has-value .clear-search {
+      display: inline-flex;
+    }
+
+    .search-box.has-value .kbd-hint {
+      display: none;
+    }
+
+    .result-meta {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      height: 36px;
+      padding: 0 0.9rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      color: #ffffff;
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .filter-count {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tools Grid */
+    main {
+      margin-top: 1.5rem;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.125rem;
+    }
+
+    @media (max-width: 960px) {
+      .tool-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-wrap {
+        padding: 1.5rem 1rem 3rem;
+      }
+
+      .site-header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .tool-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tool-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .tool-card[hidden] {
+      display: none;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+      background-color: var(--surface-hover);
+    }
+
+    .card-link {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 1.25rem 1.25rem 1.125rem;
+      color: inherit;
+      text-decoration: none;
+      border-radius: var(--radius-lg);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-writing {
+      background-color: var(--cat-writing-bg);
+      color: var(--cat-writing-ink);
+    }
+
+    .badge-finance {
+      background-color: var(--cat-finance-bg);
+      color: var(--cat-finance-ink);
+    }
+
+    .badge-timer {
+      background-color: var(--cat-timer-bg);
+      color: var(--cat-timer-ink);
+    }
+
+    .open-arrow {
+      font-size: 0.875rem;
+      color: var(--ink-soft);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .tool-card:hover .open-arrow {
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    .card-title {
+      margin: 0 0 0.45rem;
+      font-size: 1.075rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      margin: 0 0 1rem;
+      font-size: 0.885rem;
+      color: var(--ink-muted);
+      line-height: 1.58;
+      flex-grow: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+
+    .tag {
+      padding: 0.15rem 0.5rem;
+      font-size: 0.75rem;
+      color: var(--tag-ink);
+      background-color: var(--tag-bg);
+      border-radius: 6px;
+    }
+
+    .file-name {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Empty State */
+    .empty-state {
+      margin-top: 2rem;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      background-color: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-state p {
+      margin: 0 0 1rem;
+      color: var(--ink-muted);
+      font-size: 0.975rem;
+    }
+
+    .reset-btn {
+      height: 38px;
+      padding: 0 1.125rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--accent);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      opacity: 0.92;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.825rem;
+      color: var(--ink-soft);
+    }
+
+    .site-footer a {
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="site-header">
+      <div class="header-copy">
+        <h1>實用網頁小工具集</h1>
+        <p>13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股試算與專注計時。無須安裝、資料不離本機。</p>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="切換深淺色主題">
+          <span id="theme-icon" aria-hidden="true">◐</span>
+          <span id="theme-label">主題</span>
+        </button>
+        <a class="repo-link" href="https://github.com/hsiulung/hsiulung417.github.io" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="搜尋與分類篩選">
+      <div class="controls-top">
+        <div class="search-box" id="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input id="search-input" class="search-input" type="search" placeholder="搜尋工具名稱、功能或標籤…" autocomplete="off" aria-label="搜尋工具">
+          <span class="kbd-hint" aria-hidden="true">/</span>
+          <button id="clear-search" class="clear-search" type="button" aria-label="清除搜尋">×</button>
+        </div>
+        <div id="result-count" class="result-meta" aria-live="polite">顯示 13 / 13 個工具</div>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="工具分類篩選">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+          <span>全部</span><span class="filter-count">(13)</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="writing" aria-pressed="false">
+          <span>創作文書</span><span class="filter-count">(7)</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="finance" aria-pressed="false">
+          <span>台股投資試算</span><span class="filter-count">(4)</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="timer" aria-pressed="false">
+          <span>計時與專注</span><span class="filter-count">(2)</span>
+        </button>
+      </div>
+    </section>
+
+    <main>
+      <div class="tool-grid" id="tool-grid">
+        <!-- 創作文書 (7) -->
+        <article class="tool-card" data-category="writing" data-keywords="極簡小說排版工具 V1.0 小說排版工具_V1.0.html 創作文書 小說 排版 文字處理 標點全形 簡轉繁 空一列 空兩格">
+          <a class="card-link" href="./小說排版工具_V1.0.html">
+            <div class="card-top">
+              <span class="category-badge badge-writing">創作文書</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">極簡小說排版工具 V1.0</h2>
+            <p class="card-desc">標點全形轉換、簡轉繁、段落空行與首行縮排格式化，一鍵套用並複製。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">小說</span>
+                <span class="tag">排版</span>
+                <span class="tag">文字處理</span>
+              </div>
+              <span class="file-name">小說排版工具_V1.0.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="writing" data-keywords="小說章節分析工具 v5.3 小說章節分析工具.html 創作文書 小說 字數統計 圖表 md txt docx 資料夾 csv">
+          <a class="card-link" href="./小說章節分析工具.html">
+            <div class="card-top">
+              <span class="category-badge badge-writing">創作文書</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">小說章節分析工具 v5.3</h2>
+            <p class="card-desc">拖曳整個資料夾自動掃描子目錄（.md / .txt / .docx），統計字數、偵測章節異常、繪製趨勢圖與匯出 CSV。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">小說</span>
+                <span class="tag">字數統計</span>
+                <span class="tag">圖表</span>
+              </div>
+              <span class="file-name">小說章節分析工具.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="writing" data-keywords="文稿合併與統計助手 v6.0 MD合併分析助手.html 創作文書 Markdown 合併 文書 Big5 亂碼 YAML 目錄 docx txt">
+          <a class="card-link" href="./MD合併分析助手.html">
+            <div class="card-top">
+              <span class="category-badge badge-writing">創作文書</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">文稿合併與統計助手 v6.0</h2>
+            <p class="card-desc">批次合併 Markdown、TXT、DOCX 文稿，支援 Big5 亂碼自動修正、YAML 解析、精確字數統計與目錄生成。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">Markdown</span>
+                <span class="tag">合併</span>
+                <span class="tag">文書</span>
+              </div>
+              <span class="file-name">MD合併分析助手.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="writing" data-keywords="小說世界觀展示 novel-world-1769762590907.html 創作文書 小說 世界觀 角色設定 作品集 地圖 時間軸 JSON">
+          <a class="card-link" href="./novel-world-1769762590907.html">
+            <div class="card-top">
+              <span class="category-badge badge-writing">創作文書</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">小說世界觀展示</h2>
+            <p class="card-desc">整合作品集、世界觀、地圖、時間軸與角色介紹的單頁展示編輯器，支援 JSON 匯出入與獨立網頁匯出。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">小說</span>
+                <span class="tag">世界觀</span>
+                <span class="tag">角色設定</span>
+              </div>
+              <span class="file-name">novel-world-1769762590907.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="writing" data-keywords="Penana 章節資料 CSV 轉換工具 penana_chapter_csv_tool_v2.html 創作文書 Penana CSV 數據轉換 閱讀 喜歡">
+          <a class="card-link" href="./penana_chapter_csv_tool_v2.html">
+            <div class="card-top">
+              <span class="category-badge badge-writing">創作文書</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">Penana 章節資料 CSV 轉換工具</h2>
+            <p class="card-desc">解析從 Penana 複製的章節列表文字，自動輸出標準 CSV 並統計總閱讀與喜歡數。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">Penana</span>
+                <span class="tag">CSV</span>
+                <span class="tag">數據轉換</span>
+              </div>
+              <span class="file-name">penana_chapter_csv_tool_v2.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="writing" data-keywords="RTF DOCX 批次轉檔 rtf2docx.html 創作文書 轉檔 RTF DOCX ZIP BMP PNG Big5">
+          <a class="card-link" href="./rtf2docx.html">
+            <div class="card-top">
+              <span class="category-badge badge-writing">創作文書</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">RTF → DOCX 批次轉檔</h2>
+            <p class="card-desc">純瀏覽器本機將 .rtf 批次轉成 .docx 並打包 ZIP，支援多語系編碼與內嵌 BMP 圖片自動轉 PNG。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">轉檔</span>
+                <span class="tag">RTF</span>
+                <span class="tag">DOCX</span>
+              </div>
+              <span class="file-name">rtf2docx.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="writing" data-keywords="A4 圖片拼貼列印工具 A4圖片列印工具.html 創作文書 A4 列印 圖片排版 拼貼 對摺 旋轉">
+          <a class="card-link" href="./A4圖片列印工具.html">
+            <div class="card-top">
+              <span class="category-badge badge-writing">創作文書</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">A4 圖片拼貼列印工具</h2>
+            <p class="card-desc">支援拖曳、多選與貼上圖片，提供緊湊拼貼、固定格數、對摺版與自動旋轉節省留白，直接 A4 列印。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">A4</span>
+                <span class="tag">列印</span>
+                <span class="tag">圖片排版</span>
+              </div>
+              <span class="file-name">A4圖片列印工具.html</span>
+            </div>
+          </a>
+        </article>
+
+        <!-- 台股投資試算 (4) -->
+        <article class="tool-card" data-category="finance" data-keywords="台股降成本戰略工具 v4.1 台股降成本工具.html 台股投資試算 台股 降成本 損益試算 均價 除權息 手續費">
+          <a class="card-link" href="./台股降成本工具.html">
+            <div class="card-top">
+              <span class="category-badge badge-finance">台股投資試算</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">台股降成本戰略工具 v4.1</h2>
+            <p class="card-desc">持股管理、分批賣出損益（每筆可設獨立買入成本）、均價降幅模擬、手續費與除權息試算及操作記錄。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">台股</span>
+                <span class="tag">降成本</span>
+                <span class="tag">損益試算</span>
+              </div>
+              <span class="file-name">台股降成本工具.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="finance" data-keywords="台股交易戰略工具 v2.0 StockTrade.html 台股投資試算 台股 交易試算 CSV 降成本 指認賣出 手續費 除權息">
+          <a class="card-link" href="./StockTrade.html">
+            <div class="card-top">
+              <span class="category-badge badge-finance">台股投資試算</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">台股交易戰略工具 v2.0</h2>
+            <p class="card-desc">降成本策略單機試算工具，支援總持股快速初始化、虛擬拆分指認賣出、手續費與除權息計算及 CSV 匯出。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">台股</span>
+                <span class="tag">交易試算</span>
+                <span class="tag">CSV</span>
+              </div>
+              <span class="file-name">StockTrade.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="finance" data-keywords="台股回檔加碼計算機 台股回檔加碼計算機.html 台股投資試算 台股 加碼策略 資金配置 回檔 現金 JSON">
+          <a class="card-link" href="./台股回檔加碼計算機.html">
+            <div class="card-top">
+              <span class="category-badge badge-finance">台股投資試算</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">台股回檔加碼計算機</h2>
+            <p class="card-desc">依加權指數從高點回落幅度規劃分批現金投入階梯與保留現金安全下限，支援 JSON 設定匯出入。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">台股</span>
+                <span class="tag">加碼策略</span>
+                <span class="tag">資金配置</span>
+              </div>
+              <span class="file-name">台股回檔加碼計算機.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="finance" data-keywords="除息月曆（範例） 除息月曆（範例）.html 台股投資試算 除息 月曆 配息管理 行事曆 持股 圖片匯出">
+          <a class="card-link" href="./除息月曆（範例）.html">
+            <div class="card-top">
+              <span class="category-badge badge-finance">台股投資試算</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">除息月曆（範例）</h2>
+            <p class="card-desc">以除息日整理全年 1–12 月配息行事曆，支援國內外持股管理、瀏覽器自動儲存、設定檔備份與匯出橫向圖片。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">除息</span>
+                <span class="tag">月曆</span>
+                <span class="tag">配息管理</span>
+              </div>
+              <span class="file-name">除息月曆（範例）.html</span>
+            </div>
+          </a>
+        </article>
+
+        <!-- 計時與專注 (2) -->
+        <article class="tool-card" data-category="timer" data-keywords="Zen Timer 極簡倒數計時器 count-down.html 計時與專注 倒數計時 專注 極簡 Web Worker 鬧鈴">
+          <a class="card-link" href="./count-down.html">
+            <div class="card-top">
+              <span class="category-badge badge-timer">計時與專注</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">Zen Timer 極簡倒數計時器</h2>
+            <p class="card-desc">採用 Web Worker 避免背景分頁降頻，支援多組預設時段自動接續、鬧鈴、桌面通知與淺／深色模式。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">倒數計時</span>
+                <span class="tag">專注</span>
+                <span class="tag">極簡</span>
+              </div>
+              <span class="file-name">count-down.html</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="tool-card" data-category="timer" data-keywords="番茄鐘 V1.0 番茄鐘_V1.0.html 計時與專注 番茄鐘 專注 任務管理 休息 環境音">
+          <a class="card-link" href="./番茄鐘_V1.0.html">
+            <div class="card-top">
+              <span class="category-badge badge-timer">計時與專注</span>
+              <span class="open-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h2 class="card-title">番茄鐘 V1.0</h2>
+            <p class="card-desc">番茄工作／短休息／長休息計時器，內建任務列表、自訂音效與環境音及主題切換（聲音播放仍有若干小 bug）。</p>
+            <div class="card-footer">
+              <div class="tag-list">
+                <span class="tag">番茄鐘</span>
+                <span class="tag">專注</span>
+                <span class="tag">任務管理</span>
+              </div>
+              <span class="file-name">番茄鐘_V1.0.html</span>
+            </div>
+          </a>
+        </article>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p>找不到符合條件的工具，請試試其他關鍵字或重設篩選條件。</p>
+        <button id="reset-filters" class="reset-btn" type="button">重設搜尋與篩選</button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>所有工具均於瀏覽器本機端運行，不會將輸入內容上傳至外部伺服器。</span>
+      <span>按 <kbd>/</kbd> 快速搜尋 · <a href="./README.md">README</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('search-input');
+      var searchBox = document.getElementById('search-box');
+      var clearBtn = document.getElementById('clear-search');
+      var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.tool-card'));
+      var resultCount = document.getElementById('result-count');
+      var emptyState = document.getElementById('empty-state');
+      var resetBtn = document.getElementById('reset-filters');
+      var themeToggle = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      var themeLabel = document.getElementById('theme-label');
+
+      var activeFilter = 'all';
+      var totalCount = cards.length;
+
+      function getCurrentTheme() {
+        var attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'dark' || attr === 'light') return attr;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function syncThemeButton() {
+        var mode = getCurrentTheme();
+        themeIcon.textContent = mode === 'dark' ? '☀' : '☾';
+        themeLabel.textContent = mode === 'dark' ? '淺色' : '深色';
+      }
+
+      themeToggle.addEventListener('click', function () {
+        var next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('tools-theme', next); } catch (e) {}
+        syncThemeButton();
+      });
+
+      syncThemeButton();
+
+      function applyFilters() {
+        var query = searchInput.value.trim().toLowerCase();
+        var visible = 0;
+
+        searchBox.classList.toggle('has-value', query.length > 0);
+
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-category');
+          var haystack = (
+            (card.getAttribute('data-keywords') || '') + ' ' +
+            card.textContent
+          ).toLowerCase();
+
+          var catOk = activeFilter === 'all' || cat === activeFilter;
+          var queryOk = !query || haystack.indexOf(query) !== -1;
+          var show = catOk && queryOk;
+
+          card.hidden = !show;
+          if (show) visible++;
+        });
+
+        resultCount.textContent = '顯示 ' + visible + ' / ' + totalCount + ' 個工具';
+        emptyState.hidden = visible !== 0;
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter') || 'all';
+          filterBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+
+      clearBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        applyFilters();
+        searchInput.focus();
+      });
+
+      resetBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        activeFilter = 'all';
+        filterBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-filter') === 'all' ? 'true' : 'false');
+        });
+        applyFilters();
+        searchInput.focus();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && document.activeElement !== searchInput && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          var tag = document.activeElement && document.activeElement.tagName;
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+          searchInput.value = '';
+          applyFilters();
+          searchInput.blur();
+        }
+      });
+
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>

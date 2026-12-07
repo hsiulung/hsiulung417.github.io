@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penana 章節資料 CSV 轉換工具</title>
+  <style>
+    :root {
+      --page-bg: #f7f5f0;
+      --surface-bg: #ffffff;
+      --surface-border: #e5dfd3;
+      --accent-color: #1f6f6d;
+      --accent-hover: #185856;
+      --color-text-primary: #1f2328;
+      --color-text-secondary: #59636e;
+      --color-text-success: #1a7f37;
+      --color-text-danger: #cf222e;
+      --color-background-secondary: #f6f8fa;
+      --color-border-secondary: #d1d9e0;
+      --border-radius-md: 8px;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --shadow-card: 0 8px 24px rgba(28, 33, 39, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page-bg: #0d1117;
+        --surface-bg: #161b22;
+        --surface-border: #30363d;
+        --accent-color: #2f9e9a;
+        --accent-hover: #3bb5b0;
+        --color-text-primary: #e6edf3;
+        --color-text-secondary: #9198a1;
+        --color-text-success: #3fb950;
+        --color-text-danger: #f85149;
+        --color-background-secondary: #0d1117;
+        --color-border-secondary: #30363d;
+        --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--page-bg);
+      color: var(--color-text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main.tool-card {
+      max-width: 780px;
+      margin: 2rem auto;
+      padding: 1.75rem 2rem;
+      background-color: var(--surface-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .back-link {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      padding: 0.25rem 0.6rem;
+      margin-left: -0.6rem;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent-color);
+      background-color: var(--color-background-secondary);
+    }
+
+    .back-link:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--color-text-primary);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      min-height: 42px;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+
+    #parseBtn {
+      background-color: var(--accent-color);
+      color: #ffffff;
+      border: 1px solid var(--accent-color);
+      padding: 0 18px;
+    }
+
+    #parseBtn:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    #clearBtn {
+      background-color: transparent;
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border-secondary);
+    }
+
+    #clearBtn:hover {
+      color: var(--color-text-primary);
+      background-color: var(--color-background-secondary);
+    }
+
+    #copyBtn {
+      background-color: var(--color-background-secondary);
+      color: var(--accent-color);
+      border: 1px solid var(--accent-color);
+      padding: 0 16px;
+    }
+
+    #copyBtn:hover {
+      background-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    textarea {
+      line-height: 1.5;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-color) !important;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 0.75rem 0.75rem 2rem;
+      }
+
+      main.tool-card {
+        margin: 0.75rem auto;
+        padding: 1.25rem 1.125rem;
+      }
+
+      .top-bar h1 {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="tool-card">
+    <header class="top-bar">
+      <a class="back-link" href="./index.html">← 返回工具總覽</a>
+      <h1>Penana 章節資料 CSV 轉換工具</h1>
+      <p class="subtitle">貼上從 Penana 複製的章節列表文字，自動解析並匯出標準 CSV 與閱讀／喜歡統計。</p>
+    </header>
+
+<div style="padding:1.5rem 0;">
+
+<div style="margin-bottom:1rem;">
+  <label for="input" style="display:block;font-size:13px;color:var(--color-text-secondary);margin-bottom:6px;">貼上 Penana 章節清單文字</label>
+  <textarea id="input" placeholder="#1&#10;0—1：託付幼子&#10;178 喜歡&#10;6325 閱讀&#10;71 留言&#10;☰&#10;#2&#10;0—2：紅眼家人&#10;114 喜歡&#10;..." style="width:100%;min-height:180px;font-size:13px;font-family:var(--font-mono);box-sizing:border-box;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical;"></textarea>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:1.25rem;">
+  <button id="parseBtn" style="flex:1;">轉換為 CSV</button>
+  <button id="clearBtn" style="padding:0 16px;">清除</button>
+</div>
+
+<div id="stats" style="display:none;margin-bottom:1rem;">
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center;">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">章節數</div>
+      <div id="stat-count" style="font-size:22px;font-weight:500;">—</div>
+    </div>
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center;">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">總閱讀數</div>
+      <div id="stat-reads" style="font-size:22px;font-weight:500;">—</div>
+    </div>
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center;">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">總喜歡數</div>
+      <div id="stat-likes" style="font-size:22px;font-weight:500;">—</div>
+    </div>
+  </div>
+</div>
+
+<div id="result-area" style="display:none;">
+  <label for="output" style="display:block;font-size:13px;color:var(--color-text-secondary);margin-bottom:6px;">CSV 結果</label>
+  <textarea id="output" readonly style="width:100%;min-height:160px;font-size:12px;font-family:var(--font-mono);box-sizing:border-box;padding:10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical;"></textarea>
+  <button id="copyBtn" style="width:100%;margin-top:8px;">複製到剪貼簿</button>
+  <div id="copy-msg" style="display:none;font-size:12px;color:var(--color-text-success);text-align:center;margin-top:6px;">已複製！</div>
+</div>
+
+<div id="error-msg" style="display:none;font-size:13px;color:var(--color-text-danger);margin-top:8px;"></div>
+
+</div>
+
+<script>
+function parseMultiLine(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const rows = [];
+  let cur = null;
+
+  for (const line of lines) {
+    // 新章節開始：#數字
+    const noMatch = line.match(/^#(\d+)$/);
+    if (noMatch) {
+      if (cur && cur.title && cur.likes !== null && cur.reads !== null && cur.comments !== null) {
+        rows.push(cur);
+      }
+      cur = { no: noMatch[1], title: null, likes: null, reads: null, comments: null };
+      continue;
+    }
+
+    if (!cur) continue;
+
+    // ☰ 結束符，略過
+    if (line === '☰') continue;
+
+    // 喜歡
+    const likesMatch = line.match(/^(\d+)\s*喜歡$/);
+    if (likesMatch) { cur.likes = likesMatch[1]; continue; }
+
+    // 閱讀
+    const readsMatch = line.match(/^(\d+)\s*閱讀$/);
+    if (readsMatch) { cur.reads = readsMatch[1]; continue; }
+
+    // 留言
+    const commentsMatch = line.match(/^(\d+)\s*留言$/);
+    if (commentsMatch) { cur.comments = commentsMatch[1]; continue; }
+
+    // 標題：包含全型冒號或破折號，且不是導航文字
+    const isNav = /keyboard_arrow|swap_vert|共\d+章|第.冊|新增書籤|目錄|簡介|打賞|前往篇章|展開|收起|繼續閱讀|已加入/.test(line);
+    if (!isNav && cur.title === null && line.length > 0) {
+      cur.title = line;
+    }
+  }
+
+  // 最後一筆
+  if (cur && cur.title && cur.likes !== null && cur.reads !== null && cur.comments !== null) {
+    rows.push(cur);
+  }
+
+  return rows;
+}
+
+document.getElementById('parseBtn').addEventListener('click', () => {
+  const text = document.getElementById('input').value;
+  const errEl = document.getElementById('error-msg');
+  errEl.style.display = 'none';
+  if (!text.trim()) { errEl.textContent = '請先貼上文字。'; errEl.style.display = 'block'; return; }
+
+  const rows = parseMultiLine(text);
+  if (!rows.length) { errEl.textContent = '無法解析任何章節，請確認格式正確。'; errEl.style.display = 'block'; return; }
+
+  const header = 'no,title,likes,reads,comments';
+  const csvRows = rows.map(r => `${r.no},"${r.title.replace(/"/g,'""')}",${r.likes},${r.reads},${r.comments}`);
+  const csv = [header, ...csvRows].join('\n');
+
+  document.getElementById('output').value = csv;
+  document.getElementById('result-area').style.display = 'block';
+
+  const totalReads = rows.reduce((s,r) => s + parseInt(r.reads), 0);
+  const totalLikes = rows.reduce((s,r) => s + parseInt(r.likes), 0);
+  document.getElementById('stat-count').textContent = rows.length;
+  document.getElementById('stat-reads').textContent = totalReads.toLocaleString();
+  document.getElementById('stat-likes').textContent = totalLikes.toLocaleString();
+  document.getElementById('stats').style.display = 'block';
+});
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const csv = document.getElementById('output').value;
+  navigator.clipboard.writeText(csv).then(() => {
+    const msg = document.getElementById('copy-msg');
+    msg.style.display = 'block';
+    setTimeout(() => msg.style.display = 'none', 2000);
+  });
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('input').value = '';
+  document.getElementById('output').value = '';
+  document.getElementById('result-area').style.display = 'none';
+  document.getElementById('stats').style.display = 'none';
+  document.getElementById('error-msg').style.display = 'none';
+});
+</script>
+  </main>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zen Timer - 極簡倒數計時器</title>
+<!-- 先同步套用主題，避免深色模式載入時閃白 -->
+<script>try{if(localStorage.getItem('zen_timer_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config = { darkMode: 'class' }</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<style>
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+  input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.5); }
+  html, body { background-color: #f9fafb; transition: background-color .5s; }
+  html.dark, html.dark body { background-color: #09090b; color-scheme: dark; }
+  .mini-mode-container { max-width: 240px !important; padding: 1rem !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  @keyframes pulse-ring { 50% { opacity: .35; } }
+  .ringing { animation: pulse-ring 1s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+  const { useState, useEffect, useRef, createElement: h } = React;
+
+  // ---------- 設定 ----------
+  const PRESETS = ['12:00', '17:45'];      // 預設時段（依序輪流瞄準下一個）
+  const MAX_HISTORY = 10;
+  const K_HISTORY = 'zen_timer_history', K_THEME = 'zen_timer_theme', K_END = 'zen_timer_end';
+
+  // ---------- 工具 ----------
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  const toMin = s => { const [a, b] = s.split(':').map(Number); return a * 60 + b; };
+  const pad = n => String(n).padStart(2, '0');
+  const formatTime = sec => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec % 3600 / 60))}:${pad(sec % 60)}`;
+  const validTime = s => /^\d{2}:\d{2}$/.test(s || '');
+
+  // 用 Web Worker 計時，背景分頁不會被降頻；失敗時退回 setInterval
+  const makeTicker = fn => {
+    try {
+      const url = URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},500)'], { type: 'text/javascript' }));
+      const w = new Worker(url);
+      w.onmessage = fn;
+      return () => { w.terminate(); URL.revokeObjectURL(url); };
+    } catch (e) {
+      const i = setInterval(fn, 500);
+      return () => clearInterval(i);
+    }
+  };
+
+  // ---------- 圖示 ----------
+  const icon = (paths, size = 18, filled = false) => () =>
+    h('svg', { xmlns: 'http://www.w3.org/2000/svg', width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true,
+      fill: filled ? 'currentColor' : 'none', stroke: filled ? 'none' : 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      paths.map((d, i) => h('path', { key: i, d })));
+  const IconMoon = icon(['M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z']);
+  const IconSun = icon(['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41']);
+  const IconBell = icon(['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0']);
+  const IconBellOff = icon(['M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7', 'M10.3 21a1.94 1.94 0 0 0 3.4 0', 'm2 2 22 22']);
+  const IconTrash = icon(['M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'], 12);
+  const IconPlay = icon(['M5 3l14 9-14 9z'], 16, true);
+  const IconSquare = icon(['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'], 16, true);
+  const IconClock = icon(['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z', 'M12 6v6l4 2'], 14);
+  const IconMinimize = icon(['M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7']);
+  const IconMaximize = icon(['M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7']);
+
+  const iconBtn = 'p-2 rounded-full text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors';
+
+  const App = () => {
+    const [targetTime, setTargetTime] = useState('');
+    const [secLeft, setSecLeft] = useState(null);
+    const [active, setActive] = useState(false);
+    const [ringing, setRinging] = useState(false);
+    const [label, setLabel] = useState('');
+    const [history, setHistory] = useState(() => LS.get(K_HISTORY, ['12:00', '17:45']));
+    const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+    const [isMuted, setIsMuted] = useState(() => LS.get('zen_timer_muted', false));
+    const [isMini, setIsMini] = useState(false);
+
+    // ref 避免 stale closure
+    const endRef = useRef(null);
+    const labelRef = useRef('');
+    const mutedRef = useRef(isMuted);
+    const ctxRef = useRef(null);
+    useEffect(() => { mutedRef.current = isMuted; LS.set('zen_timer_muted', isMuted); }, [isMuted]);
+
+    // ---------- 音訊 / 通知 ----------
+    const getCtx = () => {
+      if (!ctxRef.current) ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+      return ctxRef.current;
+    };
+    const unlock = () => {
+      try { const c = getCtx(); if (c.state === 'suspended') c.resume(); } catch (e) {}
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch (e) {}
+      }
+    };
+    // 瀏覽器要求使用者互動後才能出聲：第一次點擊/按鍵就先解鎖
+    useEffect(() => {
+      const on = () => unlock();
+      window.addEventListener('pointerdown', on, { once: true });
+      window.addEventListener('keydown', on, { once: true });
+      return () => { window.removeEventListener('pointerdown', on); window.removeEventListener('keydown', on); };
+    }, []);
+
+    const beep = () => {
+      if (mutedRef.current) return;
+      try {
+        const ctx = getCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+        const t0 = ctx.currentTime;
+        [880, 1108, 1318].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain(), s = t0 + i * 0.25;
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, s);
+          g.gain.exponentialRampToValueAtTime(0.3, s + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, s + 0.22);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(s); o.stop(s + 0.25);
+        });
+      } catch (e) {}
+    };
+
+    const notify = lb => {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification('時間到！', { body: `您設定的目標時間 ${lb} 已經到達。` }); } catch (e) {}
+      }
+    };
+
+    // ---------- 計時核心：只存一次絕對結束時間 ----------
+    const run = (endAt, lb) => {
+      endRef.current = endAt; labelRef.current = lb;
+      LS.set(K_END, { endAt, label: lb });
+      setLabel(lb); setRinging(false); setSecLeft(Math.max(1, Math.ceil((endAt - Date.now()) / 1000))); setActive(true);
+    };
+
+    const start = (timeStr, manual) => {
+      if (!validTime(timeStr)) return;
+      const [hh, mm] = timeStr.split(':').map(Number);
+      const t = new Date(); t.setHours(hh, mm, 0, 0);
+      if (t.getTime() <= Date.now()) t.setDate(t.getDate() + 1);
+      run(t.getTime(), timeStr);
+      if (manual) setHistory(p => [timeStr, ...p.filter(x => x !== timeStr)].slice(0, MAX_HISTORY));
+    };
+
+    const stop = () => {
+      endRef.current = null; LS.del(K_END);
+      setActive(false); setSecLeft(null); setLabel(''); setRinging(false);
+    };
+
+    const finish = () => {
+      const lb = labelRef.current;
+      endRef.current = null; LS.del(K_END);
+      setActive(false); setSecLeft(null); setRinging(true);
+      notify(lb);
+    };
+
+    // 計時 loop（進入 active 時啟動、離開時清除，卸載也會清）
+    useEffect(() => {
+      if (!active) return;
+      const tick = () => {
+        if (!endRef.current) return;
+        const d = endRef.current - Date.now();
+        if (d <= 0) { finish(); return; }
+        setSecLeft(Math.ceil(d / 1000));
+      };
+      tick();
+      const stopTicker = makeTicker(tick);
+      document.addEventListener('visibilitychange', tick);
+      return () => { stopTicker(); document.removeEventListener('visibilitychange', tick); };
+    }, [active]);
+
+    // 鬧鈴：每 2 秒響一次，直到按停止（最多 60 秒）
+    useEffect(() => {
+      if (!ringing) return;
+      beep();
+      const i = setInterval(beep, 2000);
+      const to = setTimeout(() => setRinging(false), 60000);
+      return () => { clearInterval(i); clearTimeout(to); };
+    }, [ringing]);
+
+    // 啟動：優先恢復尚未過期的計時，否則自動瞄準下一個預設時段
+    useEffect(() => {
+      const s = LS.get(K_END, null);
+      if (s && validTime(s.label) && s.endAt > Date.now()) { run(s.endAt, s.label); return; }
+      const n = new Date(), cur = n.getHours() * 60 + n.getMinutes();
+      start(PRESETS.find(p => toMin(p) > cur) || PRESETS[0], false);
+    }, []);
+
+    useEffect(() => {
+      document.title = active && secLeft !== null ? `(${formatTime(secLeft)}) Zen Timer` : ringing ? '⏰ 時間到！' : 'Zen Timer - 極簡倒數計時器';
+    }, [secLeft, active, ringing]);
+
+    useEffect(() => { LS.set(K_HISTORY, history); }, [history]);
+
+    useEffect(() => {
+      try { localStorage.setItem(K_THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+      document.documentElement.classList.toggle('dark', isDark);
+    }, [isDark]);
+
+    // ---------- 畫面 ----------
+    const handleStart = () => { unlock(); if (validTime(targetTime)) start(targetTime, true); };
+    const chip = 'px-3 py-1 rounded-full text-sm tabular-nums bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition-colors';
+
+    return h('div', { className: 'min-h-screen flex items-center justify-center p-4 text-zinc-900 dark:text-zinc-100' },
+      h('main', { className: 'w-full max-w-md p-6 rounded-3xl bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 transition-colors' + (isMini ? ' mini-mode-container' : '') },
+
+        h('div', { className: 'flex items-center justify-between mb-4' },
+          isMini ? h('span') : h('div', { className: 'flex items-center gap-2 text-sm text-zinc-500' }, h(IconClock), 'Zen Timer'),
+          h('div', { className: 'flex items-center gap-1' },
+            !isMini && h('button', { type: 'button', className: iconBtn, 'aria-label': isMuted ? '開啟鬧鈴聲音' : '靜音', onClick: () => setIsMuted(m => !m) }, isMuted ? h(IconBellOff) : h(IconBell)),
+            !isMini && h('button', { type: 'button', className: iconBtn, 'aria-label': isDark ? '切換淺色模式' : '切換深色模式', onClick: () => setIsDark(d => !d) }, isDark ? h(IconSun) : h(IconMoon)),
+            h('button', { type: 'button', className: iconBtn, 'aria-label': isMini ? '還原完整模式' : '迷你模式', onClick: () => setIsMini(m => !m) }, isMini ? h(IconMaximize) : h(IconMinimize))
+          )
+        ),
+
+        h('div', { className: 'text-center py-4' + (ringing ? ' ringing' : ''), role: 'timer' },
+          ringing
+            ? h('div', { className: 'text-3xl font-light' }, '時間到！')
+            : h('div', { className: (isMini ? 'text-4xl' : 'text-6xl') + ' font-extralight tabular-nums tracking-tight' }, active && secLeft !== null ? formatTime(secLeft) : '--:--:--'),
+          h('div', { className: 'mt-2 text-sm text-zinc-500' },
+            ringing ? '按下停止關閉鈴聲' : active ? `目標 ${label}` : '尚未設定目標時間')
+        ),
+
+        ringing && h('button', { type: 'button', onClick: () => setRinging(false), className: 'w-full mt-2 py-3 rounded-2xl bg-red-500 text-white hover:bg-red-600 transition-colors' }, '停止鈴聲'),
+
+        !isMini && !ringing && h('div', { className: 'mt-4 space-y-4' },
+          h('div', { className: 'flex gap-2' },
+            h('input', { type: 'time', value: targetTime, 'aria-label': '目標時間', onChange: e => setTargetTime(e.target.value),
+              onKeyDown: e => { if (e.key === 'Enter') handleStart(); },
+              className: 'flex-1 px-4 py-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800 outline-none focus:ring-2 focus:ring-emerald-500' }),
+            h('button', { type: 'button', onClick: handleStart, disabled: !validTime(targetTime), 'aria-label': '開始倒數',
+              className: 'px-5 rounded-2xl bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2' }, h(IconPlay), '開始'),
+            active && h('button', { type: 'button', onClick: stop, 'aria-label': '停止倒數',
+              className: 'px-4 rounded-2xl bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition-colors' }, h(IconSquare))
+          ),
+
+          history.length > 0 && h('div', null,
+            h('div', { className: 'flex items-center justify-between mb-2 text-xs text-zinc-500' },
+              '最近使用',
+              h('button', { type: 'button', onClick: () => setHistory([]), className: 'flex items-center gap-1 hover:text-red-500 transition-colors' }, h(IconTrash), '清除')),
+            h('div', { className: 'flex flex-wrap gap-2' },
+              history.map(t => h('span', { key: t, className: 'inline-flex items-center gap-1' },
+                h('button', { type: 'button', className: chip, onClick: () => { unlock(); start(t, true); } }, t),
+                h('button', { type: 'button', 'aria-label': `刪除 ${t}`, className: 'text-zinc-400 hover:text-red-500 transition-colors',
+                  onClick: () => setHistory(p => p.filter(x => x !== t)) }, h(IconTrash))
+              ))
+            )
+          )
+        )
+      )
+    );
+  };
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>
+</body>
+</html>

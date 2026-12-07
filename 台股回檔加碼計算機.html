@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台股回檔加碼計算機</title>
+<style>
+  :root{
+    --bg:#0E1116;
+    --panel:#171B22;
+    --panel-2:#1D222B;
+    --border:#2A313C;
+    --border-soft:#232933;
+    --text:#E8EAED;
+    --muted:#8A94A3;
+    --muted-2:#5B6472;
+    --gold:#D4A144;
+    --gold-dim:#8A6C33;
+    --jade:#3F9C6D;
+    --jade-dim:#26523C;
+    --danger:#C1554A;
+    --danger-dim:#4A2A26;
+    --violet:#8B7FD1;
+    --violet-dim:#332E5C;
+    --mono: ui-monospace, "SFMono-Regular", "Roboto Mono", Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #161B24 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.5;
+    padding:28px 20px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  /* header */
+  header{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid var(--border);
+    padding-bottom:18px;margin-bottom:22px;
+  }
+  .title-block h1{
+    font-size:22px;margin:0 0 4px;letter-spacing:0.02em;font-weight:700;
+  }
+  .title-block .sub{color:var(--muted);font-size:13px;}
+  .title-block .eyebrow{
+    color:var(--gold);font-size:11px;letter-spacing:0.14em;font-weight:600;
+    text-transform:uppercase;margin-bottom:6px;
+  }
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;}
+  button{
+    font-family:var(--sans);cursor:pointer;
+  }
+  .btn{
+    background:var(--panel-2);color:var(--text);border:1px solid var(--border);
+    padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:600;
+    transition:border-color .15s, background .15s;
+  }
+  .btn:hover{border-color:var(--muted-2);background:#232A34;}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#1A1305;}
+  .btn.gold:hover{background:#E3AE52;}
+  .btn.ghost{background:transparent;}
+  .btn:focus-visible, input:focus-visible, select:focus-visible{
+    outline:2px solid var(--gold);outline-offset:1px;
+  }
+  .btn.small{padding:5px 9px;font-size:11.5px;border-radius:6px;}
+
+  /* summary bar */
+  .summary{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1px;
+    background:var(--border);border:1px solid var(--border);
+    border-radius:10px;overflow:hidden;margin-bottom:22px;
+  }
+  .summary .cell{background:var(--panel);padding:14px 16px;}
+  .summary .cell .lbl{font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.03em;}
+  .summary .cell .val{font-family:var(--mono);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .summary .cell .val.gold{color:var(--gold);}
+  .summary .cell .val.jade{color:var(--jade);}
+  .summary .cell .val.danger{color:var(--danger);}
+  .summary .cell .sub{font-size:10.5px;color:var(--muted-2);margin-top:3px;}
+
+  /* layout */
+  .grid{
+    display:grid;grid-template-columns:360px 1fr;gap:18px;
+    margin-bottom:18px;
+  }
+  @media (max-width:880px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:18px 18px 20px;
+  }
+  .panel h2{
+    font-size:13px;margin:0 0 14px;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px;
+  }
+  .panel h2 .n{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:18px;height:18px;border-radius:5px;background:var(--panel-2);
+    color:var(--gold);font-size:10.5px;font-family:var(--mono);
+  }
+
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;}
+  .field input[type=number], .field input[type=text], .field input[type=date]{
+    width:100%;background:var(--panel-2);border:1px solid var(--border);
+    color:var(--text);padding:9px 10px;border-radius:7px;font-family:var(--mono);
+    font-size:14px;font-variant-numeric:tabular-nums;
+  }
+  .field .hint{font-size:11px;color:var(--muted-2);margin-top:5px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .segmented{
+    display:flex;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:8px;padding:3px;gap:3px;
+  }
+  .segmented button{
+    flex:1;background:transparent;border:none;color:var(--muted);
+    padding:8px 6px;border-radius:6px;font-size:12px;font-weight:600;
+  }
+  .segmented button.active{background:var(--gold);color:#1A1305;}
+
+  /* ladder table */
+  table{width:100%;border-collapse:collapse;}
+  .ladder-table th{
+    text-align:left;font-size:11px;color:var(--muted);font-weight:600;
+    padding:6px 8px;border-bottom:1px solid var(--border);letter-spacing:.03em;
+  }
+  .ladder-table td{padding:5px 6px;vertical-align:middle;}
+  .ladder-table td input{
+    width:100%;background:var(--panel-2);border:1px solid var(--border);
+    color:var(--text);padding:6px 7px;border-radius:6px;font-family:var(--mono);
+    font-size:13px;font-variant-numeric:tabular-nums;
+  }
+  .ladder-table tr.warn td input{border-color:var(--danger);}
+  .del-btn{
+    background:transparent;border:1px solid var(--border);color:var(--muted);
+    width:26px;height:26px;border-radius:6px;font-size:13px;line-height:1;
+  }
+  .del-btn:hover{border-color:var(--danger);color:var(--danger);}
+  .add-row-btn{
+    margin-top:10px;width:100%;padding:8px;border:1px dashed var(--border);
+    background:transparent;color:var(--muted);border-radius:7px;font-size:12.5px;
+  }
+  .add-row-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+  .note-box{
+    background:var(--panel-2);border:1px solid var(--border-soft);border-radius:8px;
+    padding:11px 12px;font-size:12px;color:var(--muted);margin-top:12px;
+  }
+  .note-box b{color:var(--text);}
+
+  .warning{
+    background:var(--danger-dim);border:1px solid #6B332C;color:#F0B3AC;
+    padding:10px 12px;border-radius:8px;font-size:12.5px;margin-top:12px;
+    display:flex;gap:8px;align-items:flex-start;
+  }
+
+  /* action panel */
+  .action-panel{
+    background:linear-gradient(180deg, #1A2E23 0%, var(--panel) 70%);
+    border:1px solid var(--jade-dim);border-radius:12px;padding:20px;
+    margin-bottom:18px;
+  }
+  .action-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+  .action-label{font-size:12px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px;}
+  .action-amount{font-family:var(--mono);font-size:34px;font-weight:700;color:var(--jade);font-variant-numeric:tabular-nums;}
+  .action-amount.zero{color:var(--muted);font-size:24px;}
+  .action-meta{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .quick-add{margin-top:14px;}
+
+  /* gauge chart */
+  .gauge-wrap{margin-top:6px;}
+  svg text{font-family:var(--mono);}
+
+  /* purchase log */
+  .log-table th{
+    text-align:left;font-size:11px;color:var(--muted);font-weight:600;
+    padding:8px;border-bottom:1px solid var(--border);
+  }
+  .log-table td{padding:6px 8px;border-bottom:1px solid var(--border-soft);font-size:13px;font-family:var(--mono);}
+  .log-table input{
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    padding:6px 7px;border-radius:6px;font-family:var(--mono);font-size:12.5px;width:100%;
+  }
+  .log-table tfoot td{border-bottom:none;border-top:1px solid var(--border);font-weight:700;color:var(--gold);}
+
+  .credit-panel{
+    background:linear-gradient(180deg, #1E1B33 0%, var(--panel) 75%);
+    border:1px solid var(--violet-dim);border-radius:12px;padding:18px 18px 20px;
+    margin-bottom:18px;
+  }
+  .credit-panel h2{color:var(--violet);}
+  .credit-top{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end;}
+  .credit-field{flex:0 0 220px;}
+  .credit-result{flex:1;min-width:240px;}
+  .credit-result .big{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--violet);}
+  .credit-result .sub{font-size:12px;color:var(--muted);margin-top:4px;}
+  .credit-table{width:100%;margin-top:14px;border-collapse:collapse;}
+  .credit-table th{text-align:left;font-size:11px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);}
+  .credit-table td{padding:6px 8px;font-family:var(--mono);font-size:12.5px;border-bottom:1px solid var(--border-soft);}
+  .credit-disclaimer{font-size:11px;color:var(--muted-2);margin-top:10px;}
+
+  footer{
+    margin-top:26px;color:var(--muted-2);font-size:11.5px;line-height:1.7;
+    border-top:1px solid var(--border);padding-top:16px;
+  }
+  #importFile{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title-block">
+      <div class="eyebrow">Drawdown Deployment Planner</div>
+      <h1>台股回檔加碼計算機</h1>
+      <div class="sub">依加權指數從高點回落的幅度，規劃現金分批投入節奏 &mdash; 純本機運算，不連網、不上傳資料</div>
+      <div class="sub" id="autosaveStatus" style="color:var(--muted-2);margin-top:2px;">&nbsp;</div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" id="btnExport">匯出設定 (.json)</button>
+      <button class="btn ghost" id="btnImportTrigger">匯入設定</button>
+      <input type="file" id="importFile" accept="application/json">
+      <button class="btn ghost" id="btnReset">還原預設值</button>
+    </div>
+  </header>
+
+  <div class="summary" id="summaryBar"></div>
+
+  <div class="grid">
+    <!-- LEFT: settings -->
+    <div class="panel">
+      <h2><span class="n">1</span>基本設定</h2>
+      <div class="field">
+        <label for="totalCash">現金總額（新台幣）</label>
+        <input type="number" id="totalCash" step="10000" min="0">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="highPoint">加權指數高點</label>
+          <input type="number" id="highPoint" step="1" min="0">
+        </div>
+        <div class="field">
+          <label for="currentIndex">目前指數</label>
+          <input type="number" id="currentIndex" step="1" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <div class="hint" id="dropSummary"></div>
+      </div>
+
+      <h2 style="margin-top:22px;"><span class="n">2</span>保留現金安全下限</h2>
+      <div class="field">
+        <label for="reservePct">無論跌多深，都保留至少幾 % 現金不動用</label>
+        <input type="number" id="reservePct" step="1" min="0" max="90">
+        <div class="hint">歷史上 2000 年網路泡沫、2008 年金融海嘯跌幅都超過 55%，這格是你對抗「超級大崩盤」的最後子彈。</div>
+      </div>
+
+      <h2 style="margin-top:22px;"><span class="n">3</span>投入比例計算基準</h2>
+      <div class="segmented" id="modeSwitch">
+        <button data-mode="fixed">佔總現金固定比例</button>
+        <button data-mode="remaining">佔剩餘現金比例</button>
+      </div>
+      <div class="note-box" id="modeExplain"></div>
+
+      <h2 style="margin-top:22px;"><span class="n">3b</span>跌幅卡在階梯中間時</h2>
+      <div class="segmented" id="interpSwitch">
+        <button data-interp="interp">內插（線性，較精準）</button>
+        <button data-interp="step">取最近跌破的一格（保守）</button>
+      </div>
+      <div class="note-box" id="interpExplain"></div>
+    </div>
+
+    <!-- RIGHT: ladder + gauge -->
+    <div class="panel">
+      <h2><span class="n">4</span>加碼階梯（可自行增刪、調整）</h2>
+      <table class="ladder-table">
+        <thead>
+          <tr>
+            <th style="width:38%">從高點下跌 (%)</th>
+            <th style="width:38%" id="ladderPctHeader">投入比例 (%)</th>
+            <th style="width:24%"></th>
+          </tr>
+        </thead>
+        <tbody id="ladderBody"></tbody>
+      </table>
+      <button class="add-row-btn" id="addLadderRow">＋ 新增階梯</button>
+      <div class="warning" id="ladderWarning" style="display:none;"></div>
+
+      <h2 style="margin-top:22px;">資金部署曲線</h2>
+      <div class="gauge-wrap" id="gaugeWrap"></div>
+    </div>
+  </div>
+
+  <!-- ACTION -->
+  <div class="action-panel">
+    <div class="action-top">
+      <div>
+        <div class="action-label">依目前跌幅，建議今日加碼金額</div>
+        <div class="action-amount" id="suggestAmount">NT$ 0</div>
+        <div class="action-meta" id="suggestMeta"></div>
+      </div>
+      <div>
+        <div class="action-label">距離下一個階梯</div>
+        <div style="font-family:var(--mono);font-size:16px;" id="nextRung">—</div>
+      </div>
+    </div>
+    <div class="quick-add">
+      <button class="btn gold" id="quickAddBtn">將此建議金額記入買入紀錄</button>
+    </div>
+    <div class="warning" id="dropWarning" style="display:none;"></div>
+  </div>
+
+  <!-- CREDIT EXTENSION (reference only) -->
+  <div class="credit-panel">
+    <h2>信貸延伸試算（僅供參考，非本工具的加碼觸發建議）</h2>
+    <div class="credit-top">
+      <div class="credit-field">
+        <label for="creditLimit" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;">信貸可動用額度（新台幣）</label>
+        <input type="number" id="creditLimit" step="10000" min="0" style="width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:9px 10px;border-radius:7px;font-family:var(--mono);font-size:14px;">
+      </div>
+      <div class="credit-result">
+        <div class="sub" style="margin-bottom:4px;">用你階梯表最後兩格的斜率延伸計算</div>
+        <div class="big" id="creditExhaustText">—</div>
+        <div class="sub" id="creditExhaustSub"></div>
+      </div>
+    </div>
+    <table class="credit-table" id="creditTable" style="display:none;">
+      <thead><tr><th>從高點下跌</th><th>對應約略指數</th><th>理論累積投入（現金＋信貸）</th></tr></thead>
+      <tbody id="creditTableBody"></tbody>
+    </table>
+    <div class="credit-disclaimer">
+      這段試算只是把你目前階梯表最後一段的「每跌1%多投入多少錢」的斜率往下延伸，估算現金＋信貸合計預算大約會在跌到多深時用完，純數學外推，不考慮借款成本、還款壓力與你的實際還款能力，實際是否動用信貸請用你另外的工具評估，並將利息成本與現金流風險一併納入考量。
+    </div>
+  </div>
+
+  <!-- PURCHASE LOG -->
+  <div class="panel">
+    <h2><span class="n">5</span>買入紀錄</h2>
+    <table class="log-table">
+      <thead>
+        <tr><th style="width:20%">日期</th><th style="width:20%">當時指數</th><th style="width:18%">跌幅%</th><th style="width:22%">投入金額</th><th style="width:20%">備註</th><th></th></tr>
+      </thead>
+      <tbody id="logBody"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3">已投入合計</td>
+          <td id="logTotal">NT$ 0</td>
+          <td colspan="2" id="avgCostCell" style="font-weight:400;color:var(--muted);"></td>
+        </tr>
+      </tfoot>
+    </table>
+    <button class="add-row-btn" id="addLogRow">＋ 手動新增一筆紀錄</button>
+  </div>
+
+  <footer>
+    此工具僅為現金部署節奏的計算輔助，所有指數點位、跌幅門檻與投入比例皆由使用者自行輸入與設定，不代表任何投資建議，也不保證未來市場表現。加權指數高點請自行由公開資訊（如證交所、財經網站）查證後手動輸入。資料僅儲存於瀏覽器記憶體中，重新整理頁面即會清空，請善用右上角「匯出設定」保存進度。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEFAULT_LADDER = [
+    {drop:5,  pct:8},
+    {drop:10, pct:20},
+    {drop:15, pct:38},
+    {drop:20, pct:60},
+    {drop:25, pct:82},
+    {drop:30, pct:100}
+  ];
+
+  var state = {
+    totalCash: 300000,
+    highPoint: 47741.51,
+    currentIndex: 43119.75,
+    reservePct: 5,
+    mode: 'fixed',
+    interpMode: 'interp',
+    creditLimit: 0,
+    ladder: DEFAULT_LADDER.map(function(r,i){ return {id:'r'+i, drop:r.drop, pct:r.pct}; }),
+    purchases: []
+  };
+  var idCounter = 1000;
+  function uid(prefix){ idCounter++; return prefix+idCounter; }
+
+  function fmtMoney(n){
+    n = Math.round(n||0);
+    return 'NT$ ' + n.toLocaleString('zh-TW');
+  }
+  function fmtPct(n){
+    return (Math.round(n*10)/10) + '%';
+  }
+  function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+
+  function sortedLadder(){
+    return state.ladder.slice().sort(function(a,b){ return a.drop-b.drop; });
+  }
+
+  function currentDropPct(){
+    if(!state.highPoint || state.highPoint<=0) return 0;
+    if(state.currentIndex >= state.highPoint) return 0;
+    return (state.highPoint - state.currentIndex) / state.highPoint * 100;
+  }
+
+  function alreadyInvested(){
+    return state.purchases.reduce(function(s,p){ return s + (Number(p.amount)||0); }, 0);
+  }
+
+  function maxInvestAmount(){
+    return state.totalCash * (1 - clamp(state.reservePct,0,95)/100);
+  }
+
+  // returns target cumulative invest AMOUNT (NTD) for a given drop%, "取最近跌破的一格" (step) logic, per current mode
+  function targetCumulativeAmountStep(dropPct){
+    var rows = sortedLadder();
+    if(rows.length===0) return 0;
+    var target = 0;
+    if(state.mode === 'fixed'){
+      var applicable = null;
+      for(var i=0;i<rows.length;i++){
+        if(dropPct >= rows[i].drop) applicable = rows[i];
+      }
+      target = applicable ? state.totalCash * (applicable.pct/100) : 0;
+    } else {
+      var remaining = state.totalCash;
+      var cum = 0;
+      for(var j=0;j<rows.length;j++){
+        if(dropPct >= rows[j].drop){
+          var invest = remaining * (rows[j].pct/100);
+          cum += invest;
+          remaining -= invest;
+        } else {
+          break;
+        }
+      }
+      target = cum;
+    }
+    return Math.min(target, maxInvestAmount());
+  }
+
+  // wrapper: dispatches to step lookup, or linearly interpolates between the two
+  // bounding rungs when interpMode is 'interp' (with an implicit (0,0) origin point,
+  // and flat beyond the last configured rung).
+  function targetCumulativeAmount(dropPct){
+    var rows = sortedLadder();
+    if(rows.length===0) return 0;
+    if(state.interpMode !== 'interp'){
+      return targetCumulativeAmountStep(dropPct);
+    }
+    if(dropPct <= 0) return 0;
+    var lastRow = rows[rows.length-1];
+    if(dropPct >= lastRow.drop){
+      return targetCumulativeAmountStep(lastRow.drop);
+    }
+    // find bounding points, with an implicit (0,0) start
+    var lowerDrop = 0, lowerAmt = 0;
+    var upperDrop = rows[0].drop, upperAmt = targetCumulativeAmountStep(rows[0].drop);
+    for(var i=0;i<rows.length;i++){
+      if(rows[i].drop <= dropPct){
+        lowerDrop = rows[i].drop;
+        lowerAmt = targetCumulativeAmountStep(rows[i].drop);
+      }
+      if(rows[i].drop > dropPct){
+        upperDrop = rows[i].drop;
+        upperAmt = targetCumulativeAmountStep(rows[i].drop);
+        break;
+      }
+    }
+    if(upperDrop === lowerDrop) return lowerAmt;
+    var t = (dropPct - lowerDrop) / (upperDrop - lowerDrop);
+    return lowerAmt + (upperAmt - lowerAmt) * t;
+  }
+
+  // cumulative curve as % of total cash, for charting, at an arbitrary drop%
+  function targetCumulativePctAt(dropPct){
+    if(state.totalCash<=0) return 0;
+    return targetCumulativeAmount(dropPct) / state.totalCash * 100;
+  }
+
+  // credit-extension: nominal (uncapped-by-reserve) $ amount at a given drop%,
+  // using the step table directly on raw pct*totalCash (used only to derive a slope).
+  function nominalAmountAtRow(row){
+    return state.totalCash * (row.pct/100);
+  }
+
+  function computeCreditExtension(){
+    var rows = sortedLadder();
+    var result = {applicable:false};
+    if(rows.length < 1) return result;
+    var last = rows[rows.length-1];
+    var prev = rows.length >= 2 ? rows[rows.length-2] : {drop:0, pct:0};
+    var dDrop = last.drop - prev.drop;
+    if(dDrop <= 0) return result;
+    var dAmt = nominalAmountAtRow(last) - nominalAmountAtRow(prev);
+    var slope = dAmt / dDrop; // NTD per 1% further drop
+    if(slope <= 0) return result;
+
+    var startAmount = targetCumulativeAmountStep(last.drop); // capped, real cash deployed at last rung
+    var creditLimit = Number(state.creditLimit)||0;
+    var budget = maxInvestAmount() + creditLimit;
+    if(creditLimit <= 0){
+      return {applicable:true, hasCredit:false, lastDrop:last.drop, slope:slope, startAmount:startAmount};
+    }
+    var exhaustDrop = last.drop + (budget - startAmount) / slope;
+    return {
+      applicable:true, hasCredit:true, lastDrop:last.drop, slope:slope,
+      startAmount:startAmount, budget:budget, exhaustDrop:exhaustDrop
+    };
+  }
+
+  function render(){
+    renderSummary();
+    renderLadderTable();
+    renderModeExplain();
+    renderInterpExplain();
+    renderAction();
+    renderGauge();
+    renderLog();
+    renderCreditExtension();
+  }
+
+  function renderInterpExplain(){
+    document.querySelectorAll('#interpSwitch button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.interp===state.interpMode);
+    });
+    var box = document.getElementById('interpExplain');
+    if(state.interpMode==='interp'){
+      box.innerHTML = '目前跌幅落在兩個階梯之間時，會用線性內插估算，比較貼近你「當下」的實際位置，適合像現在這樣中途開始規劃、剛好卡在格與格之間的情況。';
+    } else {
+      box.innerHTML = '目前跌幅落在兩個階梯之間時，會以「已經跌破的那一格」為準，金額比較保守、寧可少買，等真正跌到下一格再加碼。';
+    }
+  }
+
+  function renderCreditExtension(){
+    var ext = computeCreditExtension();
+    var textEl = document.getElementById('creditExhaustText');
+    var subEl = document.getElementById('creditExhaustSub');
+    var tableEl = document.getElementById('creditTable');
+    var tableBody = document.getElementById('creditTableBody');
+
+    if(!ext.applicable){
+      textEl.textContent = '請先在左側設定至少兩格階梯';
+      subEl.textContent = '';
+      tableEl.style.display = 'none';
+      return;
+    }
+    if(!ext.hasCredit){
+      textEl.textContent = fmtPct(ext.lastDrop) + ' 時現金彈藥用盡';
+      subEl.textContent = '目前每再跌 1%，理論上多投入約 ' + fmtMoney(ext.slope) + '。輸入信貸額度即可試算延伸後大概能撐到多深。';
+      tableEl.style.display = 'none';
+      return;
+    }
+
+    var exhaustDrop = ext.exhaustDrop;
+    var exhaustIndex = state.highPoint>0 ? Math.round(state.highPoint*(1-exhaustDrop/100)) : null;
+    textEl.textContent = '延伸到約跌 ' + fmtPct(exhaustDrop) + ' 時用完';
+    subEl.textContent = (exhaustIndex!==null ? '約當指數 '+exhaustIndex.toLocaleString('zh-TW')+' 點；' : '') +
+      '現金＋信貸合計預算約 '+fmtMoney(ext.budget)+'，每再跌1%理論上多投入約 '+fmtMoney(ext.slope)+'。';
+
+    // build a small reference table from lastDrop+5 up to exhaustDrop (max 6 rows)
+    var rowsHtml = '';
+    var d = Math.ceil(ext.lastDrop/5)*5;
+    if(d <= ext.lastDrop) d += 5;
+    var count = 0;
+    while(d < exhaustDrop && count < 6){
+      var amt = Math.min(ext.startAmount + ext.slope*(d-ext.lastDrop), ext.budget);
+      var idx = state.highPoint>0 ? Math.round(state.highPoint*(1-d/100)) : null;
+      rowsHtml += '<tr><td>'+fmtPct(d)+'</td><td>'+(idx!==null?idx.toLocaleString('zh-TW'):'—')+'</td><td>'+fmtMoney(amt)+'</td></tr>';
+      d += 5;
+      count++;
+    }
+    rowsHtml += '<tr><td>'+fmtPct(exhaustDrop)+'（預算用盡）</td><td>'+(exhaustIndex!==null?exhaustIndex.toLocaleString('zh-TW'):'—')+'</td><td>'+fmtMoney(ext.budget)+'</td></tr>';
+    tableBody.innerHTML = rowsHtml;
+    tableEl.style.display = '';
+  }
+
+  function renderSummary(){
+    var invested = alreadyInvested();
+    var remaining = state.totalCash - invested;
+    var drop = currentDropPct();
+    var el = document.getElementById('summaryBar');
+    el.innerHTML =
+      cell('現金總額', fmtMoney(state.totalCash), '') +
+      cell('已投入', fmtMoney(invested), 'gold') +
+      cell('剩餘現金', fmtMoney(remaining), remaining < maxReserveNote()?'danger':'') +
+      cell('目前跌幅', fmtPct(drop), drop>0?'jade':'') +
+      cell('保留安全下限', fmtMoney(state.totalCash*state.reservePct/100), '');
+    function maxReserveNote(){ return state.totalCash*state.reservePct/100; }
+    function cell(lbl,val,cls){
+      return '<div class="cell"><div class="lbl">'+lbl+'</div><div class="val '+(cls||'')+'">'+val+'</div></div>';
+    }
+  }
+
+  function renderLadderTable(){
+    var body = document.getElementById('ladderBody');
+    var rows = sortedLadder();
+    var pctHeader = document.getElementById('ladderPctHeader');
+    pctHeader.textContent = state.mode==='fixed' ? '累積投入佔總現金 (%)' : '觸發時投入「剩餘現金」的 (%)';
+
+    body.innerHTML = '';
+    rows.forEach(function(row){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><input type="number" step="1" min="0" max="99" value="'+row.drop+'" data-id="'+row.id+'" data-field="drop"></td>' +
+        '<td><input type="number" step="1" min="0" max="100" value="'+row.pct+'" data-id="'+row.id+'" data-field="pct"></td>' +
+        '<td><button class="del-btn" data-id="'+row.id+'" title="刪除此階梯">✕</button></td>';
+      body.appendChild(tr);
+    });
+
+    // warn if fixed-mode cumulative max exceeds reserve cap
+    var warnBox = document.getElementById('ladderWarning');
+    if(state.mode==='fixed'){
+      var maxPct = rows.length ? Math.max.apply(null, rows.map(function(r){return r.pct;})) : 0;
+      var allowedPct = 100 - clamp(state.reservePct,0,95);
+      if(maxPct > allowedPct){
+        warnBox.style.display='flex';
+        warnBox.innerHTML = '⚠ 階梯表中最深一層設定投入 '+maxPct+'%，已超過你保留現金下限所允許的上限（'+allowedPct+'%）。實際計算會自動封頂在保留下限，但建議調整表格數字讓它更貼近你的真實計畫。';
+      } else {
+        warnBox.style.display='none';
+      }
+    } else {
+      warnBox.style.display='none';
+    }
+  }
+
+  function renderModeExplain(){
+    var box = document.getElementById('modeExplain');
+    document.querySelectorAll('#modeSwitch button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.mode===state.mode);
+    });
+    if(state.mode==='fixed'){
+      box.innerHTML = '<b>佔總現金固定比例：</b>不管前面已經買多少，跌到某個門檻時，「累積」投入金額就該達到總現金的固定比例（例如跌 20% 時，累積投入應達本金的 26%）。邏輯簡單、可預期，適合想清楚知道「跌到哪、手上該剩多少」的人。';
+    } else {
+      box.innerHTML = '<b>佔剩餘現金比例：</b>每次觸價，是拿「當下還沒花掉的錢」的一部分去買，越跌花越保守，天然不會把錢一次燒光，但深跌時單筆投入金額會變小。適合擔心「賭太大」、想更平滑地保留火力的人。';
+    }
+  }
+
+  function renderAction(){
+    var drop = currentDropPct();
+    var invested = alreadyInvested();
+    var remaining = state.totalCash - invested;
+    var target = targetCumulativeAmount(drop);
+    var suggested = Math.max(0, target - invested);
+    suggested = Math.min(suggested, Math.max(0,remaining));
+
+    var amtEl = document.getElementById('suggestAmount');
+    amtEl.textContent = fmtMoney(suggested);
+    amtEl.classList.toggle('zero', suggested<=0);
+
+    var metaEl = document.getElementById('suggestMeta');
+    if(drop<=0){
+      metaEl.textContent = '目前指數尚未較高點回落（或已創新高），暫不需加碼。';
+    } else if(suggested<=0 && target<=invested){
+      metaEl.textContent = '依目前跌幅 '+fmtPct(drop)+'，累積目標投入 '+fmtMoney(target)+'，已投入 '+fmtMoney(invested)+'，已達成或超前，暫不需再加碼。';
+    } else {
+      metaEl.textContent = '跌幅 '+fmtPct(drop)+' → 累積目標投入 '+fmtMoney(target)+'（已投入 '+fmtMoney(invested)+'，剩餘現金 '+fmtMoney(remaining)+'）';
+    }
+
+    // next rung info
+    var rows = sortedLadder();
+    var next = null;
+    for(var i=0;i<rows.length;i++){
+      if(rows[i].drop > drop){ next = rows[i]; break; }
+    }
+    var nextEl = document.getElementById('nextRung');
+    if(next){
+      var pointsToNext = state.highPoint * (next.drop/100);
+      var idxAtNext = state.highPoint - pointsToNext;
+      nextEl.innerHTML = '跌 '+next.drop+'%（約 '+Math.round(idxAtNext).toLocaleString('zh-TW')+' 點）';
+    } else {
+      nextEl.textContent = '已在表格最深階';
+    }
+
+    // deep-drop warning
+    var dw = document.getElementById('dropWarning');
+    var maxDropInTable = rows.length ? Math.max.apply(null, rows.map(function(r){return r.drop;})) : 0;
+    if(drop > maxDropInTable && rows.length){
+      dw.style.display='flex';
+      dw.innerHTML = '⚠ 目前跌幅 '+fmtPct(drop)+' 已超出你表格設定的最深階梯（'+maxDropInTable+'%）。這是表格外的情境 — 建議往下新增更深的階梯，或手動判斷是否動用保留現金。';
+    } else {
+      dw.style.display='none';
+    }
+
+    window.__lastSuggested = {amount: suggested, index: state.currentIndex, drop: drop};
+  }
+
+  function renderGauge(){
+    var rows = sortedLadder();
+    var drop = currentDropPct();
+    var maxDropRow = rows.length ? Math.max.apply(null, rows.map(function(r){return r.drop;})) : 40;
+    var gaugeMax = Math.max(maxDropRow + 10, drop + 10, 40);
+    gaugeMax = Math.ceil(gaugeMax/10)*10;
+
+    var W = 1000, H = 300, padL=54, padR=24, padT=18, padB=36;
+    var plotW = W-padL-padR, plotH = H-padT-padB;
+
+    function x(dropVal){ return padL + (dropVal/gaugeMax)*plotW; }
+    function y(pctVal){ return padT + plotH - (pctVal/100)*plotH; }
+
+    // build step path for cumulative % curve from 0 to gaugeMax
+    var pts = [];
+    var steps = 120;
+    for(var i=0;i<=steps;i++){
+      var d = gaugeMax * i/steps;
+      pts.push([d, targetCumulativePctAt(d)]);
+    }
+    var pathD = pts.map(function(p,i){ return (i===0?'M':'L') + x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1); }).join(' ');
+    var areaD = pathD + ' L '+x(gaugeMax).toFixed(1)+','+y(0).toFixed(1)+' L '+x(0).toFixed(1)+','+y(0).toFixed(1)+' Z';
+
+    var reserveY = y(100-clamp(state.reservePct,0,95));
+
+    // gridlines + labels every 10%
+    var gridLines = '';
+    for(var g=0; g<=gaugeMax; g+=10){
+      gridLines += '<line x1="'+x(g).toFixed(1)+'" y1="'+padT+'" x2="'+x(g).toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="var(--border-soft)" stroke-width="1"/>';
+      gridLines += '<text x="'+x(g).toFixed(1)+'" y="'+(padT+plotH+18)+'" fill="var(--muted-2)" font-size="10" text-anchor="middle">'+g+'%</text>';
+    }
+    var hLines = '';
+    [0,25,50,75,100].forEach(function(p){
+      hLines += '<line x1="'+padL+'" y1="'+y(p).toFixed(1)+'" x2="'+(padL+plotW)+'" y2="'+y(p).toFixed(1)+'" stroke="var(--border-soft)" stroke-width="1"/>';
+      hLines += '<text x="'+(padL-8)+'" y="'+(y(p)+3).toFixed(1)+'" fill="var(--muted-2)" font-size="10" text-anchor="end">'+p+'%</text>';
+    });
+
+    // ladder markers
+    var markers = rows.map(function(r){
+      var px = x(r.drop), py = y(targetCumulativePctAt(r.drop));
+      return '<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="4" fill="var(--gold)" stroke="var(--bg)" stroke-width="1.5"/>' +
+             '<text x="'+px.toFixed(1)+'" y="'+(py-9).toFixed(1)+'" fill="var(--gold)" font-size="10" text-anchor="middle">'+r.drop+'%</text>';
+    }).join('');
+
+    // current position marker
+    var curX = x(clamp(drop,0,gaugeMax));
+    var curY = y(targetCumulativePctAt(drop));
+    var curMarker =
+      '<line x1="'+curX.toFixed(1)+'" y1="'+padT+'" x2="'+curX.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="var(--jade)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+      '<circle cx="'+curX.toFixed(1)+'" cy="'+curY.toFixed(1)+'" r="6" fill="var(--jade)" stroke="#0E1116" stroke-width="2"/>' +
+      '<text x="'+curX.toFixed(1)+'" y="'+(padT+plotH+18)+'" fill="var(--jade)" font-size="10.5" text-anchor="middle" font-weight="700">目前</text>';
+
+    var svg =
+      '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:100%;display:block;">' +
+        '<rect x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+(reserveY-padT)+'" fill="var(--danger)" opacity="0.08"/>' +
+        '<text x="'+(padL+plotW-6)+'" y="'+(padT+14)+'" fill="var(--danger)" font-size="10" text-anchor="end" opacity="0.85">保留現金區（禁止動用）</text>' +
+        hLines + gridLines +
+        '<path d="'+areaD+'" fill="var(--jade)" opacity="0.13"/>' +
+        '<path d="'+pathD+'" fill="none" stroke="var(--jade)" stroke-width="2"/>' +
+        '<line x1="'+padL+'" y1="'+reserveY.toFixed(1)+'" x2="'+(padL+plotW)+'" y2="'+reserveY.toFixed(1)+'" stroke="var(--danger)" stroke-width="1" stroke-dasharray="3 3"/>' +
+        markers + curMarker +
+        '<text x="'+(padL)+'" y="'+(padT-6)+'" fill="var(--muted)" font-size="10.5">累積投入佔總現金 %</text>' +
+        '<text x="'+(padL+plotW)+'" y="'+(H-6)+'" fill="var(--muted)" font-size="10.5" text-anchor="end">從高點下跌 %</text>' +
+      '</svg>';
+
+    document.getElementById('gaugeWrap').innerHTML = svg;
+  }
+
+  function renderLog(){
+    renderLogRows();
+    renderLogTotals();
+  }
+
+  function renderLogRows(){
+    var body = document.getElementById('logBody');
+    body.innerHTML = '';
+    state.purchases.forEach(function(p){
+      var dropAtBuy = (state.highPoint>0 && p.index>0) ? Math.max(0,(state.highPoint-p.index)/state.highPoint*100) : 0;
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><input type="date" data-id="'+p.id+'" data-field="date" value="'+(p.date||'')+'"></td>' +
+        '<td><input type="number" data-id="'+p.id+'" data-field="index" value="'+p.index+'" step="1"></td>' +
+        '<td>'+fmtPct(dropAtBuy)+'</td>' +
+        '<td><input type="number" data-id="'+p.id+'" data-field="amount" value="'+p.amount+'" step="1000"></td>' +
+        '<td><input type="text" data-id="'+p.id+'" data-field="note" value="'+(p.note||'').replace(/"/g,'&quot;')+'" placeholder="選填"></td>' +
+        '<td><button class="del-btn" data-log-id="'+p.id+'" title="刪除">✕</button></td>';
+      body.appendChild(tr);
+    });
+  }
+
+  function renderLogTotals(){
+    document.getElementById('logTotal').textContent = fmtMoney(alreadyInvested());
+
+    var units = 0, amt = 0;
+    state.purchases.forEach(function(p){
+      var a = Number(p.amount)||0, idx = Number(p.index)||0;
+      if(idx>0){ units += a/idx; amt += a; }
+    });
+    var avgCell = document.getElementById('avgCostCell');
+    if(units>0){
+      avgCell.textContent = '加權平均進場指數約 '+Math.round(amt/units).toLocaleString('zh-TW')+' 點';
+    } else {
+      avgCell.textContent = '';
+    }
+  }
+
+  // ---------- local persistence (Claude artifact storage) ----------
+  var STORAGE_KEY = 'taiex_dip_buyer_state_v1';
+  var saveTimer = null;
+
+  function applyLoadedData(data){
+    if(!data || typeof data!=='object') return;
+    if(typeof data.totalCash==='number') state.totalCash = data.totalCash;
+    if(typeof data.highPoint==='number') state.highPoint = data.highPoint;
+    if(typeof data.currentIndex==='number') state.currentIndex = data.currentIndex;
+    if(typeof data.reservePct==='number') state.reservePct = data.reservePct;
+    if(data.mode==='fixed' || data.mode==='remaining') state.mode = data.mode;
+    if(data.interpMode==='interp' || data.interpMode==='step') state.interpMode = data.interpMode;
+    if(typeof data.creditLimit==='number') state.creditLimit = data.creditLimit;
+    if(Array.isArray(data.ladder) && data.ladder.length){
+      state.ladder = data.ladder.map(function(r){ return {id:uid('r'), drop:Number(r.drop)||0, pct:Number(r.pct)||0}; });
+    }
+    if(Array.isArray(data.purchases)){
+      state.purchases = data.purchases.map(function(p){
+        return {id:uid('p'), date:p.date||'', index:Number(p.index)||0, amount:Number(p.amount)||0, note:p.note||''};
+      });
+    }
+  }
+
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 600);
+  }
+
+  async function doSave(){
+    if(!window.storage) return; // not running inside an environment that supports artifact storage
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+      var statusEl = document.getElementById('autosaveStatus');
+      if(statusEl) statusEl.textContent = '已自動儲存於此瀏覽器 · ' + new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+    }catch(err){
+      console.error('本地儲存失敗：', err);
+    }
+  }
+
+  async function loadSavedState(){
+    if(!window.storage) return false;
+    try{
+      var res = await window.storage.get(STORAGE_KEY, false);
+      if(res && res.value){
+        applyLoadedData(JSON.parse(res.value));
+        return true;
+      }
+    }catch(err){
+      // key not found yet, or storage unavailable — fall back to defaults silently
+    }
+    return false;
+  }
+
+  // ---------- events ----------
+  document.getElementById('totalCash').addEventListener('input', function(e){
+    state.totalCash = Number(e.target.value)||0; render(); scheduleSave();
+  });
+  document.getElementById('highPoint').addEventListener('input', function(e){
+    state.highPoint = Number(e.target.value)||0; render(); scheduleSave();
+  });
+  document.getElementById('currentIndex').addEventListener('input', function(e){
+    state.currentIndex = Number(e.target.value)||0; render(); scheduleSave();
+  });
+  document.getElementById('reservePct').addEventListener('input', function(e){
+    state.reservePct = clamp(Number(e.target.value)||0,0,95); render(); scheduleSave();
+  });
+
+  document.getElementById('modeSwitch').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-mode]');
+    if(!btn) return;
+    state.mode = btn.dataset.mode;
+    render(); scheduleSave();
+  });
+
+  document.getElementById('interpSwitch').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-interp]');
+    if(!btn) return;
+    state.interpMode = btn.dataset.interp;
+    render(); scheduleSave();
+  });
+
+  document.getElementById('creditLimit').addEventListener('input', function(e){
+    state.creditLimit = Number(e.target.value)||0;
+    renderCreditExtension(); scheduleSave();
+  });
+
+  document.getElementById('ladderBody').addEventListener('input', function(e){
+    var inp = e.target;
+    var id = inp.dataset.id, field = inp.dataset.field;
+    if(!id) return;
+    var row = state.ladder.find(function(r){return r.id===id;});
+    if(!row) return;
+    var val = Number(inp.value)||0;
+    if(field==='drop') row.drop = clamp(val,0,99);
+    if(field==='pct') row.pct = clamp(val,0,100);
+    renderSummary(); renderAction(); renderGauge();
+    scheduleSave();
+  });
+  document.getElementById('ladderBody').addEventListener('change', function(e){
+    render(); // re-sort etc after commit
+    scheduleSave();
+  });
+  document.getElementById('ladderBody').addEventListener('click', function(e){
+    var btn = e.target.closest('.del-btn');
+    if(!btn) return;
+    var id = btn.dataset.id;
+    state.ladder = state.ladder.filter(function(r){return r.id!==id;});
+    render(); scheduleSave();
+  });
+  document.getElementById('addLadderRow').addEventListener('click', function(){
+    var rows = sortedLadder();
+    var last = rows[rows.length-1];
+    var newDrop = last ? Math.min(99, last.drop+5) : 5;
+    var newPct = last ? Math.min(100, last.pct+10) : 5;
+    state.ladder.push({id:uid('r'), drop:newDrop, pct:newPct});
+    render(); scheduleSave();
+  });
+
+  document.getElementById('logBody').addEventListener('input', function(e){
+    var inp = e.target;
+    var id = inp.dataset.id, field = inp.dataset.field;
+    if(!id) return;
+    var row = state.purchases.find(function(p){return p.id===id;});
+    if(!row) return;
+    if(field==='amount' || field==='index'){ row[field] = Number(inp.value)||0; }
+    else { row[field] = inp.value; }
+    renderSummary(); renderLogTotals(); renderAction(); renderGauge();
+    scheduleSave();
+  });
+  document.getElementById('logBody').addEventListener('change', function(e){
+    renderLogRows(); // refresh derived 跌幅% column etc. after the field is committed
+    scheduleSave();
+  });
+  document.getElementById('logBody').addEventListener('click', function(e){
+    var btn = e.target.closest('.del-btn');
+    if(!btn) return;
+    var id = btn.dataset.logId;
+    state.purchases = state.purchases.filter(function(p){return p.id!==id;});
+    render(); scheduleSave();
+  });
+  document.getElementById('addLogRow').addEventListener('click', function(){
+    state.purchases.push({id:uid('p'), date:new Date().toISOString().slice(0,10), index:state.currentIndex, amount:0, note:''});
+    render(); scheduleSave();
+  });
+
+  document.getElementById('quickAddBtn').addEventListener('click', function(){
+    var s = window.__lastSuggested;
+    if(!s || s.amount<=0) return;
+    state.purchases.push({
+      id:uid('p'),
+      date:new Date().toISOString().slice(0,10),
+      index:state.currentIndex,
+      amount:Math.round(s.amount),
+      note:'依建議金額自動加入'
+    });
+    render(); scheduleSave();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function(){
+    if(!confirm('確定要還原所有設定與買入紀錄為預設值嗎？此動作無法復原。')) return;
+    state.totalCash = 900000;
+    state.highPoint = 47741.51;
+    state.currentIndex = 41780.17;
+    state.reservePct = 5;
+    state.mode = 'fixed';
+    state.interpMode = 'interp';
+    state.creditLimit = 0;
+    state.ladder = DEFAULT_LADDER.map(function(r,i){ return {id:uid('r'), drop:r.drop, pct:r.pct}; });
+    state.purchases = [];
+    syncInputs();
+    render();
+    scheduleSave();
+  });
+
+  document.getElementById('btnExport').addEventListener('click', function(){
+    var data = JSON.stringify(state, null, 2);
+    var blob = new Blob([data], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'taiex-dip-buyer-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('btnImportTrigger').addEventListener('click', function(){
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        var data = JSON.parse(evt.target.result);
+        applyLoadedData(data);
+        syncInputs();
+        render();
+        scheduleSave();
+      }catch(err){
+        alert('匯入失敗：檔案格式不正確。');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  function syncInputs(){
+    document.getElementById('totalCash').value = state.totalCash;
+    document.getElementById('highPoint').value = state.highPoint;
+    document.getElementById('currentIndex').value = state.currentIndex;
+    document.getElementById('reservePct').value = state.reservePct;
+    document.getElementById('creditLimit').value = state.creditLimit;
+  }
+
+  // init
+  (async function init(){
+    var loaded = false;
+    try{ loaded = await loadSavedState(); }catch(err){ /* ignore, fall back to defaults */ }
+    syncInputs();
+    render();
+    var statusEl = document.getElementById('autosaveStatus');
+    if(statusEl){
+      statusEl.textContent = loaded ? '已讀取上次自動儲存的資料' : (window.storage ? '尚無自動儲存紀錄，開始輸入後會自動儲存' : '此環境不支援自動儲存，請改用匯出/匯入備份');
+    }
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1961 @@
+<html lang="zh-TW"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小說世界觀展示</title>
+    <script src="https://cdn.tailwindcss.com"></script><link type="text/css" rel="stylesheet" id="dark-mode-custom-link"><link type="text/css" rel="stylesheet" id="dark-mode-general-link"><style lang="en" type="text/css" id="dark-mode-custom-style"></style><style lang="en" type="text/css" id="dark-mode-native-style"></style><style lang="en" type="text/css" id="dark-mode-native-sheet"></style>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script defer="" src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            font-family: 'Microsoft JhengHei', sans-serif;
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.3);
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #ffd700, #ff6b6b);
+        }
+        .editable-text:hover {
+            outline: 2px dashed #ffd700;
+            cursor: pointer;
+        }
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+        .lightbox.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+        .badge-custom {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+        .cp-card {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+        }
+        .cb-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .wardrobe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .map-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .map-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        .map-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+        }
+        .timeline-group {
+            margin-bottom: 2rem;
+        }
+        .timeline-group-header {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .timeline-group-header:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width: 640px){.container{max-width:640px}}@media (min-width: 768px){.container{max-width:768px}}@media (min-width: 1024px){.container{max-width:1024px}}@media (min-width: 1280px){.container{max-width:1280px}}@media (min-width: 1536px){.container{max-width:1536px}}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.top-0{top:0px}.right-4{right:1rem}.top-4{top:1rem}.z-50{z-index:50}.z-\[1\]{z-index:1}.mx-auto{margin-left:auto;margin-right:auto}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mr-2{margin-right:0.5rem}.mr-3{margin-right:0.75rem}.mt-16{margin-top:4rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.min-h-\[60vh\]{min-height:60vh}.w-32{width:8rem}.w-52{width:13rem}.w-full{width:100%}.w-auto{width:auto}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.bg-opacity-60{--tw-bg-opacity:0.6}.p-10{padding:2.5rem}.p-2{padding:0.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-4{padding-left:1rem;padding-right:1rem}.py-16{padding-top:4rem;padding-bottom:4rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.normal-case{text-transform:none}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-offset-2{--tw-ring-offset-width:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:opacity-90:hover{opacity:0.9}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:text-2xl{font-size:1.5rem;line-height:2rem}.md\:text-7xl{font-size:4.5rem;line-height:1}}@media (min-width: 1024px){.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width: 640px){.container{max-width:640px}}@media (min-width: 768px){.container{max-width:768px}}@media (min-width: 1024px){.container{max-width:1024px}}@media (min-width: 1280px){.container{max-width:1280px}}@media (min-width: 1536px){.container{max-width:1536px}}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.top-0{top:0px}.right-4{right:1rem}.top-4{top:1rem}.z-50{z-index:50}.z-\[1\]{z-index:1}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mr-2{margin-right:0.5rem}.mr-3{margin-right:0.75rem}.mt-16{margin-top:4rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mr-1{margin-right:0.25rem}.mt-2{margin-top:0.5rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-48{height:12rem}.h-64{height:16rem}.h-full{height:100%}.min-h-\[60vh\]{min-height:60vh}.w-32{width:8rem}.w-52{width:13rem}.w-full{width:100%}.w-20{width:5rem}.w-auto{width:auto}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.flex-1{flex:1 1 0%}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-1{gap:0.25rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.bg-opacity-60{--tw-bg-opacity:0.6}.object-cover{object-fit:cover}.p-10{padding:2.5rem}.p-2{padding:0.5rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-4{padding-left:1rem;padding-right:1rem}.py-16{padding-top:4rem;padding-bottom:4rem}.pl-6{padding-left:1.5rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.normal-case{text-transform:none}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-70{opacity:0.7}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-white{--tw-ring-opacity:1;--tw-ring-color:rgb(255 255 255 / var(--tw-ring-opacity, 1))}.ring-offset-2{--tw-ring-offset-width:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:opacity-90:hover{opacity:0.9}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:text-2xl{font-size:1.5rem;line-height:2rem}.md\:text-7xl{font-size:4.5rem;line-height:1}}@media (min-width: 1024px){.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
+<body x-data="novelWorld()" x-init="init()">
+    
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox" @click="closeLightbox()">
+        <span style="position: absolute; top: 20px; right: 40px; color: white; font-size: 40px; cursor: pointer;" @click="closeLightbox()">×</span>
+        <img id="lightbox-img" src="" alt="">
+    </div>
+
+    <!-- 導航欄 -->
+    <nav class="navbar bg-base-100/80 backdrop-blur-md sticky top-0 z-50 shadow-lg">
+        <div class="navbar-start">
+            <div class="dropdown">
+                <label tabindex="0" class="btn btn-ghost lg:hidden">
+                    <i class="fas fa-bars text-xl"></i>
+                </label>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+                    <li><a href="#works">作品</a></li>
+                    <li><a href="#worldview">世界觀</a></li>
+                    <li><a href="#timeline">時間軸</a></li>
+                    <li><a href="#characters">角色</a></li>
+                    <li><a href="#settings">設定</a></li>
+                    <li><a href="#author">作者</a></li>
+                </ul>
+            </div>
+            <a class="btn btn-ghost normal-case text-xl gradient-text editable-text" :class="{'editable-text': editMode}" @click="editMode &amp;&amp; editSiteTitle()">
+                <span x-text="siteTitle">小說世界觀展示</span>
+            </a>
+        </div>
+        <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal px-1">
+                <li><a href="#works">作品</a></li>
+                <li><a href="#worldview">世界觀</a></li>
+                <li><a href="#timeline">時間軸</a></li>
+                <li><a href="#characters">角色</a></li>
+                <li><a href="#settings">設定</a></li>
+                <li><a href="#author">作者</a></li>
+            </ul>
+        </div>
+        <div class="navbar-end gap-2">
+            <button @click="toggleEditMode()" class="btn btn-circle btn-warning" :class="editMode ? 'btn-warning' : 'btn-ghost'">
+                <i class="fas fa-edit"></i>
+            </button>
+            <div class="dropdown dropdown-end" x-show="editMode" style="">
+                <label tabindex="0" class="btn btn-circle btn-ghost">
+                    <i class="fas fa-ellipsis-v"></i>
+                </label>
+                <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
+                    <li><a @click="exportData()"><i class="fas fa-download"></i> 匯出 JSON</a></li>
+                    <li><a @click="$refs.importFile.click()"><i class="fas fa-upload"></i> 匯入 JSON</a></li>
+                    <li><a @click="downloadHTML()"><i class="fas fa-file-code"></i> 下載網頁</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <input type="file" x-ref="importFile" @change="importData($event)" accept=".json" style="display: none;">
+
+    <!-- Hero Section -->
+    <div class="hero min-h-[60vh] relative overflow-hidden">
+        <div class="hero-overlay bg-opacity-60"></div>
+        <div class="hero-content text-center text-neutral-content">
+            <div class="max-w-4xl animate__animated animate__fadeIn">
+                <h1 class="mb-5 text-5xl md:text-7xl font-bold gradient-text editable-text" :class="{'editable-text': editMode}" @click="editMode &amp;&amp; editHeroTitle()" x-text="heroTitle">歡迎來到奇幻世界</h1>
+                <p class="mb-5 text-xl md:text-2xl editable-text" :class="{'editable-text': editMode}" @click="editMode &amp;&amp; editHeroSubtitle()" x-text="heroSubtitle">探索無限可能的故事宇宙</p>
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <a href="#works" class="btn btn-warning btn-lg">
+                        <i class="fas fa-book-open mr-2"></i>探索作品
+                    </a>
+                    <a href="#characters" class="btn btn-outline btn-warning btn-lg">
+                        <i class="fas fa-users mr-2"></i>認識角色
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作品展示 -->
+    <section id="works" class="container mx-auto px-4 py-16">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-4xl font-bold gradient-text">
+                <i class="fas fa-book mr-3"></i>作品集
+            </h2>
+            <button x-show="editMode" @click="addWork()" class="btn btn-warning" style="">
+                <i class="fas fa-plus mr-2"></i>新增作品
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <template x-for="work in works" :key="work.id">
+                <div class="card bg-base-100 shadow-xl card-hover animate__animated animate__fadeInUp">
+                    <figure class="h-48">
+                        <img :src="work.cover" :alt="work.title" class="w-full h-full object-cover">
+                    </figure>
+                    <div class="card-body">
+                        <h3 class="card-title" x-text="work.title"></h3>
+                        <div class="flex gap-2 flex-wrap">
+                            <span class="badge badge-warning" x-text="work.genre"></span>
+                            <span class="badge badge-info" x-text="work.status"></span>
+                        </div>
+                        <p x-text="work.description"></p>
+                        <div class="card-actions justify-end">
+                            <button @click="selectWork(work)" class="btn btn-primary btn-sm">查看詳情</button>
+                            <button x-show="editMode" @click="editWork(work)" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button x-show="editMode" @click="deleteWork(work.id)" class="btn btn-error btn-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template><div class="card bg-base-100 shadow-xl card-hover animate__animated animate__fadeInUp">
+                    <figure class="h-48">
+                        <img :src="work.cover" :alt="work.title" class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800" alt="幻想紀元：失落的王國">
+                    </figure>
+                    <div class="card-body">
+                        <h3 class="card-title" x-text="work.title">幻想紀元：失落的王國</h3>
+                        <div class="flex gap-2 flex-wrap">
+                            <span class="badge badge-warning" x-text="work.genre">奇幻</span>
+                            <span class="badge badge-info" x-text="work.status">連載中</span>
+                        </div>
+                        <p x-text="work.description">一個關於勇氣、友情與命運的史詩奇幻故事</p>
+                        <div class="card-actions justify-end">
+                            <button @click="selectWork(work)" class="btn btn-primary btn-sm">查看詳情</button>
+                            <button x-show="editMode" @click="editWork(work)" class="btn btn-warning btn-sm" style="">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button x-show="editMode" @click="deleteWork(work.id)" class="btn btn-error btn-sm" style="">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </section>
+
+    <!-- 世界觀 -->
+    <section id="worldview" class="container mx-auto px-4 py-16" x-show="selectedWork">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-4xl font-bold gradient-text">
+                <i class="fas fa-globe mr-3"></i>世界觀
+            </h2>
+            <button x-show="editMode" @click="editWorldView()" class="btn btn-warning" style="">
+                <i class="fas fa-edit mr-2"></i>編輯世界觀
+            </button>
+        </div>
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h3 class="text-3xl font-bold mb-4" x-text="selectedWork?.worldView?.name">艾爾多拉大陸</h3>
+                <p class="text-lg mb-6" x-text="selectedWork?.worldView?.description">艾爾多拉大陸是一個充滿魔法與神秘的世界，由五大王國統治，每個王國都擁有獨特的文化和魔法體系。在這片土地上，古老的預言正在逐漸達成，黑暗勢力蠢蠢欲動...</p>
+                
+                <!-- 主地圖 -->
+                <div class="mb-6">
+                    <h4 class="text-2xl font-bold mb-4">世界地圖</h4>
+                    <img :src="selectedWork?.worldView?.mapImage" alt="世界地圖" class="w-full rounded-lg shadow-lg cursor-pointer hover:opacity-90 transition" @click="openLightbox(selectedWork?.worldView?.mapImage)" src="https://images.unsplash.com/photo-1569163139394-de4798aa62b6?w=1200">
+                </div>
+
+                <!-- 地圖集 Gallery -->
+                <div class="mb-6" x-show="selectedWork?.worldView?.mapGallery?.length &gt; 0">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-2xl font-bold">地圖集</h4>
+                        <button x-show="editMode" @click="addMap()" class="btn btn-sm btn-warning" style="">
+                            <i class="fas fa-plus mr-2"></i>新增地圖
+                        </button>
+                    </div>
+                    <div class="map-gallery">
+                        <template x-for="map in selectedWork?.worldView?.mapGallery" :key="map.id">
+                            <div class="map-item bg-base-200 rounded-lg overflow-hidden">
+                                <img :src="map.image" :alt="map.title" class="w-full h-48 object-cover" @click="openLightbox(map.image)">
+                                <div class="p-4">
+                                    <h5 class="font-bold text-lg mb-2" x-text="map.title"></h5>
+                                    <p class="text-sm opacity-70" x-text="map.description"></p>
+                                    <div x-show="editMode" class="mt-3 flex gap-2">
+                                        <button @click="editMap(map)" class="btn btn-xs btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteMap(map.id)" class="btn btn-xs btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template><div class="map-item bg-base-200 rounded-lg overflow-hidden">
+                                <img :src="map.image" :alt="map.title" class="w-full h-48 object-cover" @click="openLightbox(map.image)" src="https://images.unsplash.com/photo-1569163139394-de4798aa62b6?w=800" alt="艾爾多拉大陸全圖">
+                                <div class="p-4">
+                                    <h5 class="font-bold text-lg mb-2" x-text="map.title">艾爾多拉大陸全圖</h5>
+                                    <p class="text-sm opacity-70" x-text="map.description">完整的世界地圖，標示五大王國位置</p>
+                                    <div x-show="editMode" class="mt-3 flex gap-2" style="">
+                                        <button @click="editMap(map)" class="btn btn-xs btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteMap(map.id)" class="btn btn-xs btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div><div class="map-item bg-base-200 rounded-lg overflow-hidden">
+                                <img :src="map.image" :alt="map.title" class="w-full h-48 object-cover" @click="openLightbox(map.image)" src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800" alt="艾爾多拉王國主城">
+                                <div class="p-4">
+                                    <h5 class="font-bold text-lg mb-2" x-text="map.title">艾爾多拉王國主城</h5>
+                                    <p class="text-sm opacity-70" x-text="map.description">王國首都的詳細地圖</p>
+                                    <div x-show="editMode" class="mt-3 flex gap-2" style="">
+                                        <button @click="editMap(map)" class="btn btn-xs btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteMap(map.id)" class="btn btn-xs btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div><div class="map-item bg-base-200 rounded-lg overflow-hidden">
+                                <img :src="map.image" :alt="map.title" class="w-full h-48 object-cover" @click="openLightbox(map.image)" src="https://images.unsplash.com/photo-1511593358241-7eea1f3c84e5?w=800" alt="暗影森林區域">
+                                <div class="p-4">
+                                    <h5 class="font-bold text-lg mb-2" x-text="map.title">暗影森林區域</h5>
+                                    <p class="text-sm opacity-70" x-text="map.description">神秘的暗影森林及周邊地區</p>
+                                    <div x-show="editMode" class="mt-3 flex gap-2" style="">
+                                        <button @click="editMap(map)" class="btn btn-xs btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteMap(map.id)" class="btn btn-xs btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+                </div>
+
+                <!-- 主要地區 -->
+                <div>
+                    <h4 class="text-2xl font-bold mb-4">主要地區</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <template x-for="region in selectedWork?.worldView?.regions" :key="region">
+                            <div class="badge badge-lg badge-outline p-4">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span x-text="region"></span>
+                            </div>
+                        </template><div class="badge badge-lg badge-outline p-4">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span x-text="region">艾爾多拉王國</span>
+                            </div><div class="badge badge-lg badge-outline p-4">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span x-text="region">暗影森林</span>
+                            </div><div class="badge badge-lg badge-outline p-4">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span x-text="region">天空之城</span>
+                            </div><div class="badge badge-lg badge-outline p-4">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span x-text="region">深海領域</span>
+                            </div><div class="badge badge-lg badge-outline p-4">
+                                <i class="fas fa-map-marker-alt mr-2"></i>
+                                <span x-text="region">火焰山脈</span>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 時間軸 -->
+    <section id="timeline" class="container mx-auto px-4 py-16" x-show="selectedWork">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-4xl font-bold gradient-text">
+                <i class="fas fa-clock mr-3"></i>時間軸
+            </h2>
+            <button x-show="editMode" @click="addTimelineGroup()" class="btn btn-warning" style="">
+                <i class="fas fa-plus mr-2"></i>新增時間軸分組
+            </button>
+        </div>
+        
+        <template x-for="group in selectedWork?.timelineGroups" :key="group.id">
+            <div class="timeline-group mb-8">
+                <div class="timeline-group-header bg-base-100 p-4 rounded-lg shadow-lg flex justify-between items-center" @click="group.collapsed = !group.collapsed">
+                    <div class="flex items-center gap-4">
+                        <i class="fas" :class="group.collapsed ? 'fa-chevron-right' : 'fa-chevron-down'"></i>
+                        <div>
+                            <h3 class="text-2xl font-bold" x-text="group.name"></h3>
+                            <p class="text-sm opacity-70" x-text="group.description"></p>
+                        </div>
+                        <span class="badge badge-warning" x-text="group.events?.length + ' 個事件'"></span>
+                    </div>
+                    <div x-show="editMode" @click.stop="" class="flex gap-2">
+                        <button @click="editTimelineGroup(group)" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button @click="addTimelineEvent(group)" class="btn btn-sm btn-success">
+                            <i class="fas fa-plus"></i> 新增事件
+                        </button>
+                        <button @click="deleteTimelineGroup(group.id)" class="btn btn-sm btn-error">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div x-show="!group.collapsed" class="mt-4 space-y-4">
+                    <template x-for="event in group.events" :key="event.id">
+                        <div class="card bg-base-100 shadow-lg timeline-item pl-6 relative">
+                            <div class="card-body">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="badge badge-warning mb-2" x-text="event.year"></span>
+                                        <h4 class="text-xl font-bold" x-text="event.title"></h4>
+                                        <p class="mt-2" x-text="event.description"></p>
+                                    </div>
+                                    <div x-show="editMode" class="flex gap-2">
+                                        <button @click="editTimelineEvent(group, event)" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteTimelineEvent(group.id, event.id)" class="btn btn-sm btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template><div class="timeline-group mb-8">
+                <div class="timeline-group-header bg-base-100 p-4 rounded-lg shadow-lg flex justify-between items-center" @click="group.collapsed = !group.collapsed">
+                    <div class="flex items-center gap-4">
+                        <i class="fas fa-chevron-down" :class="group.collapsed ? 'fa-chevron-right' : 'fa-chevron-down'"></i>
+                        <div>
+                            <h3 class="text-2xl font-bold" x-text="group.name">📖 本傳</h3>
+                            <p class="text-sm opacity-70" x-text="group.description">主要故事線</p>
+                        </div>
+                        <span class="badge badge-warning" x-text="group.events?.length + ' 個事件'">3 個事件</span>
+                    </div>
+                    <div x-show="editMode" @click.stop="" class="flex gap-2" style="">
+                        <button @click="editTimelineGroup(group)" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button @click="addTimelineEvent(group)" class="btn btn-sm btn-success">
+                            <i class="fas fa-plus"></i> 新增事件
+                        </button>
+                        <button @click="deleteTimelineGroup(group.id)" class="btn btn-sm btn-error">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div x-show="!group.collapsed" class="mt-4 space-y-4" style="">
+                    <template x-for="event in group.events" :key="event.id">
+                        <div class="card bg-base-100 shadow-lg timeline-item pl-6 relative">
+                            <div class="card-body">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="badge badge-warning mb-2" x-text="event.year"></span>
+                                        <h4 class="text-xl font-bold" x-text="event.title"></h4>
+                                        <p class="mt-2" x-text="event.description"></p>
+                                    </div>
+                                    <div x-show="editMode" class="flex gap-2">
+                                        <button @click="editTimelineEvent(group, event)" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteTimelineEvent(group.id, event.id)" class="btn btn-sm btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template><div class="card bg-base-100 shadow-lg timeline-item pl-6 relative">
+                            <div class="card-body">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="badge badge-warning mb-2" x-text="event.year">第一年</span>
+                                        <h4 class="text-xl font-bold" x-text="event.title">王國建立</h4>
+                                        <p class="mt-2" x-text="event.description">艾爾多拉王國正式建立，第一任國王加冕</p>
+                                    </div>
+                                    <div x-show="editMode" class="flex gap-2" style="">
+                                        <button @click="editTimelineEvent(group, event)" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteTimelineEvent(group.id, event.id)" class="btn btn-sm btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div><div class="card bg-base-100 shadow-lg timeline-item pl-6 relative">
+                            <div class="card-body">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="badge badge-warning mb-2" x-text="event.year">第五年</span>
+                                        <h4 class="text-xl font-bold" x-text="event.title">魔法學院成立</h4>
+                                        <p class="mt-2" x-text="event.description">為了培養魔法師，王國建立了第一所魔法學院</p>
+                                    </div>
+                                    <div x-show="editMode" class="flex gap-2" style="">
+                                        <button @click="editTimelineEvent(group, event)" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteTimelineEvent(group.id, event.id)" class="btn btn-sm btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div><div class="card bg-base-100 shadow-lg timeline-item pl-6 relative">
+                            <div class="card-body">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="badge badge-warning mb-2" x-text="event.year">123</span>
+                                        <h4 class="text-xl font-bold" x-text="event.title">2223</h4>
+                                        <p class="mt-2" x-text="event.description">2222</p>
+                                    </div>
+                                    <div x-show="editMode" class="flex gap-2">
+                                        <button @click="editTimelineEvent(group, event)" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteTimelineEvent(group.id, event.id)" class="btn btn-sm btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </div><div class="timeline-group mb-8">
+                <div class="timeline-group-header bg-base-100 p-4 rounded-lg shadow-lg flex justify-between items-center" @click="group.collapsed = !group.collapsed">
+                    <div class="flex items-center gap-4">
+                        <i class="fas fa-chevron-right" :class="group.collapsed ? 'fa-chevron-right' : 'fa-chevron-down'"></i>
+                        <div>
+                            <h3 class="text-2xl font-bold" x-text="group.name">📜 前傳</h3>
+                            <p class="text-sm opacity-70" x-text="group.description">故事發生前的歷史</p>
+                        </div>
+                        <span class="badge badge-warning" x-text="group.events?.length + ' 個事件'">1 個事件</span>
+                    </div>
+                    <div x-show="editMode" @click.stop="" class="flex gap-2" style="">
+                        <button @click="editTimelineGroup(group)" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button @click="addTimelineEvent(group)" class="btn btn-sm btn-success">
+                            <i class="fas fa-plus"></i> 新增事件
+                        </button>
+                        <button @click="deleteTimelineGroup(group.id)" class="btn btn-sm btn-error">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div x-show="!group.collapsed" class="mt-4 space-y-4" style="display: none;">
+                    <template x-for="event in group.events" :key="event.id">
+                        <div class="card bg-base-100 shadow-lg timeline-item pl-6 relative">
+                            <div class="card-body">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="badge badge-warning mb-2" x-text="event.year"></span>
+                                        <h4 class="text-xl font-bold" x-text="event.title"></h4>
+                                        <p class="mt-2" x-text="event.description"></p>
+                                    </div>
+                                    <div x-show="editMode" class="flex gap-2">
+                                        <button @click="editTimelineEvent(group, event)" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteTimelineEvent(group.id, event.id)" class="btn btn-sm btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template><div class="card bg-base-100 shadow-lg timeline-item pl-6 relative">
+                            <div class="card-body">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <span class="badge badge-warning mb-2" x-text="event.year">遠古時代</span>
+                                        <h4 class="text-xl font-bold" x-text="event.title">神族降臨</h4>
+                                        <p class="mt-2" x-text="event.description">神族首次降臨艾爾多拉大陸</p>
+                                    </div>
+                                    <div x-show="editMode" class="flex gap-2" style="">
+                                        <button @click="editTimelineEvent(group, event)" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteTimelineEvent(group.id, event.id)" class="btn btn-sm btn-error">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </div>
+    </section>
+
+    <!-- 角色介紹 -->
+    <section id="characters" class="container mx-auto px-4 py-16" x-show="selectedWork">
+        <h2 class="text-4xl font-bold gradient-text mb-8">
+            <i class="fas fa-users mr-3"></i>角色介紹
+        </h2>
+        
+        <!-- 分頁 -->
+        <div class="tabs tabs-boxed mb-8 bg-base-100">
+            <a class="tab tab-active" :class="{'tab-active': characterTab === 'main'}" @click="characterTab = 'main'">主要角色</a>
+            <a class="tab" :class="{'tab-active': characterTab === 'supporting'}" @click="characterTab = 'supporting'">配角</a>
+            <a class="tab" :class="{'tab-active': characterTab === 'combinations'}" @click="characterTab = 'combinations'">CP/CB 組合</a>
+        </div>
+
+        <!-- 主要角色 -->
+        <div x-show="characterTab === 'main'">
+            <div class="flex justify-end mb-4">
+                <button x-show="editMode" @click="addCharacter('main')" class="btn btn-warning" style="">
+                    <i class="fas fa-plus mr-2"></i>新增主要角色
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <template x-for="char in selectedWork?.characters?.filter(c =&gt; c.type === 'main')" :key="char.id">
+                    <div class="card bg-base-100 shadow-xl card-hover cursor-pointer" @click="openWardrobe(char)">
+                        <figure class="h-64">
+                            <img :src="char.avatar" :alt="char.name" class="w-full h-full object-cover">
+                        </figure>
+                        <div class="card-body">
+                            <h3 class="card-title" x-text="char.name"></h3>
+                            <div class="flex flex-wrap gap-1 mb-2">
+                                <template x-for="title in char.titles" :key="title">
+                                    <span class="badge-custom bg-warning text-warning-content" x-text="title"></span>
+                                </template>
+                            </div>
+                            <p class="text-sm opacity-70" x-text="char.role"></p>
+                            <p class="text-sm" x-text="char.description"></p>
+                            <div class="mt-2">
+                                <p class="text-xs"><strong>年齡：</strong><span x-text="char.age"></span></p>
+                                <p class="text-xs"><strong>種族：</strong><span x-text="char.race"></span></p>
+                                <p class="text-xs"><strong>性格：</strong><span x-text="char.personality"></span></p>
+                            </div>
+                            <div x-show="char.relatedCharacters?.length &gt; 0" class="mt-2">
+                                <p class="text-xs font-bold mb-1">關聯角色：</p>
+                                <div class="flex flex-wrap gap-1">
+                                    <template x-for="rel in char.relatedCharacters" :key="rel.name">
+                                        <span class="badge badge-sm badge-outline" x-text="rel.name + ' (' + rel.relationship + ')'"></span>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="card-actions justify-end mt-4">
+                                <button @click.stop="openWardrobe(char)" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-tshirt mr-1"></i>衣櫃
+                                </button>
+                                <button x-show="editMode" @click.stop="editCharacter(char)" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button x-show="editMode" @click.stop="deleteCharacter(char.id)" class="btn btn-sm btn-error">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template><div class="card bg-base-100 shadow-xl card-hover cursor-pointer" @click="openWardrobe(char)">
+                        <figure class="h-64">
+                            <img :src="char.avatar" :alt="char.name" class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400" alt="艾莉亞·星辰">
+                        </figure>
+                        <div class="card-body">
+                            <h3 class="card-title" x-text="char.name">艾莉亞·星辰</h3>
+                            <div class="flex flex-wrap gap-1 mb-2">
+                                <template x-for="title in char.titles" :key="title">
+                                    <span class="badge-custom bg-warning text-warning-content" x-text="title"></span>
+                                </template><span class="badge-custom bg-warning text-warning-content" x-text="title">星辰之女</span><span class="badge-custom bg-warning text-warning-content" x-text="title">命運之子</span><span class="badge-custom bg-warning text-warning-content" x-text="title">光明使者</span>
+                            </div>
+                            <p class="text-sm opacity-70" x-text="char.role">魔法劍士</p>
+                            <p class="text-sm" x-text="char.description">命運之子，肩負拯救世界的使命</p>
+                            <div class="mt-2">
+                                <p class="text-xs"><strong>年齡：</strong><span x-text="char.age">18歲</span></p>
+                                <p class="text-xs"><strong>種族：</strong><span x-text="char.race">人類</span></p>
+                                <p class="text-xs"><strong>性格：</strong><span x-text="char.personality">勇敢、善良、堅毅</span></p>
+                            </div>
+                            <div x-show="char.relatedCharacters?.length &gt; 0" class="mt-2">
+                                <p class="text-xs font-bold mb-1">關聯角色：</p>
+                                <div class="flex flex-wrap gap-1">
+                                    <template x-for="rel in char.relatedCharacters" :key="rel.name">
+                                        <span class="badge badge-sm badge-outline" x-text="rel.name + ' (' + rel.relationship + ')'"></span>
+                                    </template><span class="badge badge-sm badge-outline" x-text="rel.name + ' (' + rel.relationship + ')'">凱爾·暗影 (戰友)</span><span class="badge badge-sm badge-outline" x-text="rel.name + ' (' + rel.relationship + ')'">莉莉絲·月光 (導師)</span>
+                                </div>
+                            </div>
+                            <div class="card-actions justify-end mt-4">
+                                <button @click.stop="openWardrobe(char)" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-tshirt mr-1"></i>衣櫃
+                                </button>
+                                <button x-show="editMode" @click.stop="editCharacter(char)" class="btn btn-sm btn-warning" style="">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button x-show="editMode" @click.stop="deleteCharacter(char.id)" class="btn btn-sm btn-error" style="">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div><div class="card bg-base-100 shadow-xl card-hover cursor-pointer" @click="openWardrobe(char)">
+                        <figure class="h-64">
+                            <img :src="char.avatar" :alt="char.name" class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" alt="凱爾·暗影">
+                        </figure>
+                        <div class="card-body">
+                            <h3 class="card-title" x-text="char.name">凱爾·暗影</h3>
+                            <div class="flex flex-wrap gap-1 mb-2">
+                                <template x-for="title in char.titles" :key="title">
+                                    <span class="badge-custom bg-warning text-warning-content" x-text="title"></span>
+                                </template><span class="badge-custom bg-warning text-warning-content" x-text="title">暗夜之刃</span><span class="badge-custom bg-warning text-warning-content" x-text="title">影之行者</span>
+                            </div>
+                            <p class="text-sm opacity-70" x-text="char.role">暗夜刺客</p>
+                            <p class="text-sm" x-text="char.description">來自暗影森林的神秘刺客</p>
+                            <div class="mt-2">
+                                <p class="text-xs"><strong>年齡：</strong><span x-text="char.age">20歲</span></p>
+                                <p class="text-xs"><strong>種族：</strong><span x-text="char.race">半精靈</span></p>
+                                <p class="text-xs"><strong>性格：</strong><span x-text="char.personality">冷靜、神秘、忠誠</span></p>
+                            </div>
+                            <div x-show="char.relatedCharacters?.length &gt; 0" class="mt-2">
+                                <p class="text-xs font-bold mb-1">關聯角色：</p>
+                                <div class="flex flex-wrap gap-1">
+                                    <template x-for="rel in char.relatedCharacters" :key="rel.name">
+                                        <span class="badge badge-sm badge-outline" x-text="rel.name + ' (' + rel.relationship + ')'"></span>
+                                    </template><span class="badge badge-sm badge-outline" x-text="rel.name + ' (' + rel.relationship + ')'">艾莉亞·星辰 (戰友)</span>
+                                </div>
+                            </div>
+                            <div class="card-actions justify-end mt-4">
+                                <button @click.stop="openWardrobe(char)" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-tshirt mr-1"></i>衣櫃
+                                </button>
+                                <button x-show="editMode" @click.stop="editCharacter(char)" class="btn btn-sm btn-warning" style="">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button x-show="editMode" @click.stop="deleteCharacter(char.id)" class="btn btn-sm btn-error" style="">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+
+        <!-- 配角 -->
+        <div x-show="characterTab === 'supporting'" style="display: none;">
+            <div class="flex justify-end mb-4">
+                <button x-show="editMode" @click="addCharacter('supporting')" class="btn btn-warning" style="">
+                    <i class="fas fa-plus mr-2"></i>新增配角
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <template x-for="char in selectedWork?.characters?.filter(c =&gt; c.type === 'supporting')" :key="char.id">
+                    <div class="card bg-base-100 shadow-lg card-hover">
+                        <figure class="h-48">
+                            <img :src="char.avatar" :alt="char.name" class="w-full h-full object-cover">
+                        </figure>
+                        <div class="card-body p-4">
+                            <h4 class="font-bold" x-text="char.name"></h4>
+                            <div class="flex flex-wrap gap-1 mb-2">
+                                <template x-for="title in char.titles" :key="title">
+                                    <span class="badge-custom bg-info text-info-content text-xs" x-text="title"></span>
+                                </template>
+                            </div>
+                            <p class="text-xs opacity-70" x-text="char.role"></p>
+                            <p class="text-xs" x-text="char.description"></p>
+                            <div x-show="editMode" class="flex gap-2 mt-2">
+                                <button @click="editCharacter(char)" class="btn btn-xs btn-warning flex-1">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button @click="deleteCharacter(char.id)" class="btn btn-xs btn-error flex-1">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template><div class="card bg-base-100 shadow-lg card-hover">
+                        <figure class="h-48">
+                            <img :src="char.avatar" :alt="char.name" class="w-full h-full object-cover" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400" alt="莉莉絲·月光">
+                        </figure>
+                        <div class="card-body p-4">
+                            <h4 class="font-bold" x-text="char.name">莉莉絲·月光</h4>
+                            <div class="flex flex-wrap gap-1 mb-2">
+                                <template x-for="title in char.titles" :key="title">
+                                    <span class="badge-custom bg-info text-info-content text-xs" x-text="title"></span>
+                                </template><span class="badge-custom bg-info text-info-content text-xs" x-text="title">月之賢者</span><span class="badge-custom bg-info text-info-content text-xs" x-text="title">學院院長</span>
+                            </div>
+                            <p class="text-xs opacity-70" x-text="char.role">大魔法師</p>
+                            <p class="text-xs" x-text="char.description">艾莉亞的導師，魔法學院院長</p>
+                            <div x-show="editMode" class="flex gap-2 mt-2" style="">
+                                <button @click="editCharacter(char)" class="btn btn-xs btn-warning flex-1">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button @click="deleteCharacter(char.id)" class="btn btn-xs btn-error flex-1">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+
+        <!-- CP/CB 組合 -->
+        <div x-show="characterTab === 'combinations'" style="display: none;">
+            <div class="flex justify-end mb-4">
+                <button x-show="editMode" @click="addCombination()" class="btn btn-warning" style="">
+                    <i class="fas fa-plus mr-2"></i>新增 CP/CB
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <template x-for="combo in selectedWork?.combinations" :key="combo.id">
+                    <div class="card shadow-xl card-hover" :class="combo.type === 'CP' ? 'cp-card' : 'cb-card'">
+                        <div class="card-body text-white">
+                            <div class="flex justify-between items-start">
+                                <h3 class="card-title text-2xl">
+                                    <i class="fas" :class="combo.type === 'CP' ? 'fa-heart' : 'fa-handshake'"></i>
+                                    <span x-text="combo.title"></span>
+                                </h3>
+                                <span class="badge badge-lg" x-text="combo.type"></span>
+                            </div>
+                            <div class="flex gap-4 items-center my-4">
+                                <div class="avatar">
+                                    <div class="w-20 rounded-full ring ring-white ring-offset-2">
+                                        <img :src="combo.character1?.avatar" :alt="combo.character1?.name">
+                                    </div>
+                                </div>
+                                <div class="text-center flex-1">
+                                    <i class="fas fa-heart text-3xl"></i>
+                                </div>
+                                <div class="avatar">
+                                    <div class="w-20 rounded-full ring ring-white ring-offset-2">
+                                        <img :src="combo.character2?.avatar" :alt="combo.character2?.name">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-bold" x-text="combo.character1?.name"></span>
+                                <span class="font-bold" x-text="combo.character2?.name"></span>
+                            </div>
+                            <p x-text="combo.description"></p>
+                            <div x-show="editMode" class="card-actions justify-end mt-4">
+                                <button @click="editCombination(combo)" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button @click="deleteCombination(combo.id)" class="btn btn-sm btn-error">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template><div class="card shadow-xl card-hover cp-card" :class="combo.type === 'CP' ? 'cp-card' : 'cb-card'">
+                        <div class="card-body text-white">
+                            <div class="flex justify-between items-start">
+                                <h3 class="card-title text-2xl">
+                                    <i class="fas fa-heart" :class="combo.type === 'CP' ? 'fa-heart' : 'fa-handshake'"></i>
+                                    <span x-text="combo.title">星辰與暗影</span>
+                                </h3>
+                                <span class="badge badge-lg" x-text="combo.type">CP</span>
+                            </div>
+                            <div class="flex gap-4 items-center my-4">
+                                <div class="avatar">
+                                    <div class="w-20 rounded-full ring ring-white ring-offset-2">
+                                        <img :src="combo.character1?.avatar" :alt="combo.character1?.name" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400" alt="艾莉亞·星辰">
+                                    </div>
+                                </div>
+                                <div class="text-center flex-1">
+                                    <i class="fas fa-heart text-3xl"></i>
+                                </div>
+                                <div class="avatar">
+                                    <div class="w-20 rounded-full ring ring-white ring-offset-2">
+                                        <img :src="combo.character2?.avatar" :alt="combo.character2?.name" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" alt="凱爾·暗影">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-bold" x-text="combo.character1?.name">艾莉亞·星辰</span>
+                                <span class="font-bold" x-text="combo.character2?.name">凱爾·暗影</span>
+                            </div>
+                            <p x-text="combo.description">光明與黑暗的交織，命運讓他們相遇，愛情讓他們相守</p>
+                            <div x-show="editMode" class="card-actions justify-end mt-4" style="">
+                                <button @click="editCombination(combo)" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button @click="deleteCombination(combo.id)" class="btn btn-sm btn-error">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 設定集 -->
+    <section id="settings" class="container mx-auto px-4 py-16" x-show="selectedWork">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-4xl font-bold gradient-text">
+                <i class="fas fa-cog mr-3"></i>設定集
+            </h2>
+            <button x-show="editMode" @click="addSetting()" class="btn btn-warning" style="">
+                <i class="fas fa-plus mr-2"></i>新增設定分類
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <template x-for="setting in selectedWork?.settings" :key="setting.id">
+                <div class="card bg-base-100 shadow-xl card-hover">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <span x-text="setting.icon"></span>
+                            <span x-text="setting.category"></span>
+                        </h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <template x-for="item in setting.items" :key="item">
+                                <li x-text="item"></li>
+                            </template>
+                        </ul>
+                        <div x-show="editMode" class="card-actions justify-end mt-4">
+                            <button @click="editSetting(setting)" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button @click="deleteSetting(setting.id)" class="btn btn-sm btn-error">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template><div class="card bg-base-100 shadow-xl card-hover">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <span x-text="setting.icon">✨</span>
+                            <span x-text="setting.category">魔法系統</span>
+                        </h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <template x-for="item in setting.items" :key="item">
+                                <li x-text="item"></li>
+                            </template><li x-text="item">元素魔法</li><li x-text="item">召喚魔法</li><li x-text="item">治療魔法</li><li x-text="item">禁忌魔法</li>
+                        </ul>
+                        <div x-show="editMode" class="card-actions justify-end mt-4" style="">
+                            <button @click="editSetting(setting)" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button @click="deleteSetting(setting.id)" class="btn btn-sm btn-error">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div><div class="card bg-base-100 shadow-xl card-hover">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <span x-text="setting.icon">👥</span>
+                            <span x-text="setting.category">種族</span>
+                        </h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <template x-for="item in setting.items" :key="item">
+                                <li x-text="item"></li>
+                            </template><li x-text="item">人類</li><li x-text="item">精靈</li><li x-text="item">矮人</li><li x-text="item">獸人</li><li x-text="item">龍族</li>
+                        </ul>
+                        <div x-show="editMode" class="card-actions justify-end mt-4" style="">
+                            <button @click="editSetting(setting)" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button @click="deleteSetting(setting.id)" class="btn btn-sm btn-error">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div><div class="card bg-base-100 shadow-xl card-hover">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <span x-text="setting.icon"></span>
+                            <span x-text="setting.category"></span>
+                        </h3>
+                        <ul class="list-disc list-inside space-y-1">
+                            <template x-for="item in setting.items" :key="item">
+                                <li x-text="item"></li>
+                            </template>
+                        </ul>
+                        <div x-show="editMode" class="card-actions justify-end mt-4" style="">
+                            <button @click="editSetting(setting)" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button @click="deleteSetting(setting.id)" class="btn btn-sm btn-error">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </section>
+
+    <!-- 作者簡介 -->
+    <section id="author" class="container mx-auto px-4 py-16">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-4xl font-bold gradient-text">
+                <i class="fas fa-user-edit mr-3"></i>作者簡介
+            </h2>
+            <button x-show="editMode" @click="editAuthor()" class="btn btn-warning" style="">
+                <i class="fas fa-edit mr-2"></i>編輯作者資訊
+            </button>
+        </div>
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body items-center text-center">
+                <div class="avatar mb-4">
+                    <div class="w-32 rounded-full ring ring-warning ring-offset-base-100 ring-offset-2">
+                        <img :src="authorInfo.avatar" :alt="authorInfo.penName" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400" alt="夢想作家">
+                    </div>
+                </div>
+                <h3 class="text-3xl font-bold" x-text="authorInfo.penName">夢想作家</h3>
+                <p class="max-w-2xl mt-4" x-text="authorInfo.bio">熱愛創作奇幻故事的作家，致力於打造充滿想像力的世界觀。相信每個故事都有其獨特的魔力，能夠觸動讀者的心靈。</p>
+                <div class="flex gap-4 mt-6">
+                    <template x-for="social in authorInfo.socials" :key="social.platform">
+                        <a :href="social.url" target="_blank" class="btn btn-circle btn-outline">
+                            <i class="fab" :class="'fa-' + social.platform.toLowerCase()"></i>
+                        </a>
+                    </template><a :href="social.url" target="_blank" class="btn btn-circle btn-outline" href="https://twitter.com">
+                            <i class="fab fa-twitter" :class="'fa-' + social.platform.toLowerCase()"></i>
+                        </a><a :href="social.url" target="_blank" class="btn btn-circle btn-outline" href="https://facebook.com">
+                            <i class="fab fa-facebook" :class="'fa-' + social.platform.toLowerCase()"></i>
+                        </a><a :href="social.url" target="_blank" class="btn btn-circle btn-outline" href="https://instagram.com">
+                            <i class="fab fa-instagram" :class="'fa-' + social.platform.toLowerCase()"></i>
+                        </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer footer-center p-10 bg-base-200 text-base-content rounded mt-16">
+        <div>
+            <h3 class="text-2xl font-bold gradient-text editable-text" :class="{'editable-text': editMode}" @click="editMode &amp;&amp; editFooterTitle()" x-text="footerTitle">感謝您的閱讀</h3>
+            <p :class="{'editable-text': editMode}" @click="editMode &amp;&amp; editFooterSubtitle()" x-text="footerSubtitle" class="editable-text">讓我們一起創造更多精彩的故事</p>
+        </div>
+        <div>
+            <p :class="{'editable-text': editMode}" @click="editMode &amp;&amp; editFooterCopyright()" x-text="footerCopyright" class="editable-text">© 2024 版權所有</p>
+        </div>
+    </footer>
+
+    <!-- 衣櫃 Modal -->
+    <div x-show="wardrobeModal" class="modal" :class="{'modal-open': wardrobeModal}" style="display: none;">
+        <div class="modal-box max-w-4xl">
+            <h3 class="font-bold text-2xl mb-4">
+                <i class="fas fa-tshirt mr-2"></i>
+                <span x-text="currentCharacter?.name + ' 的衣櫃'">undefined 的衣櫃</span>
+            </h3>
+            <div class="flex justify-end mb-4" x-show="editMode" style="">
+                <button @click="addWardrobeItem()" class="btn btn-sm btn-warning">
+                    <i class="fas fa-plus mr-2"></i>新增服裝/插畫
+                </button>
+            </div>
+            <div class="wardrobe-grid">
+                <template x-for="item in currentCharacter?.wardrobe" :key="item.id">
+                    <div class="card bg-base-200 shadow-lg">
+                        <figure class="h-48">
+                            <img :src="item.image" :alt="item.title" class="w-full h-full object-cover cursor-pointer" @click="openLightbox(item.image)">
+                        </figure>
+                        <div class="card-body p-4">
+                            <h4 class="font-bold" x-text="item.title"></h4>
+                            <span class="badge badge-sm" :class="{
+                                      'badge-primary': item.type === '服裝',
+                                      'badge-secondary': item.type === '插畫',
+                                      'badge-accent': item.type === '胸像'
+                                  }" x-text="item.type"></span>
+                            <p class="text-xs" x-text="item.description"></p>
+                            <div x-show="editMode" class="flex gap-2 mt-2">
+                                <button @click="editWardrobeItem(item)" class="btn btn-xs btn-warning flex-1">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button @click="deleteWardrobeItem(item.id)" class="btn btn-xs btn-error flex-1">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <div class="modal-action">
+                <button @click="wardrobeModal = false" class="btn">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function novelWorld() {
+            return {
+                editMode: false,
+                characterTab: 'main',
+                wardrobeModal: false,
+                currentCharacter: null,
+                selectedWork: null,
+                autoSaveInterval: null,
+                
+                // 網站設定
+                siteTitle: '小說世界觀展示',
+                heroTitle: '歡迎來到奇幻世界',
+                heroSubtitle: '探索無限可能的故事宇宙',
+                footerTitle: '感謝您的閱讀',
+                footerSubtitle: '讓我們一起創造更多精彩的故事',
+                footerCopyright: '© 2024 版權所有',
+                
+                // 作品資料
+                works: [
+                    {
+                        id: 'work1',
+                        title: '幻想紀元：失落的王國',
+                        description: '一個關於勇氣、友情與命運的史詩奇幻故事',
+                        genre: '奇幻',
+                        status: '連載中',
+                        cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800',
+                        worldView: {
+                            name: '艾爾多拉大陸',
+                            description: '艾爾多拉大陸是一個充滿魔法與神秘的世界，由五大王國統治，每個王國都擁有獨特的文化和魔法體系。在這片土地上，古老的預言正在逐漸達成，黑暗勢力蠢蠢欲動...',
+                            mapImage: 'https://images.unsplash.com/photo-1569163139394-de4798aa62b6?w=1200',
+                            regions: ['艾爾多拉王國', '暗影森林', '天空之城', '深海領域', '火焰山脈'],
+                            mapGallery: [
+                                {
+                                    id: 'map1',
+                                    title: '艾爾多拉大陸全圖',
+                                    description: '完整的世界地圖，標示五大王國位置',
+                                    image: 'https://images.unsplash.com/photo-1569163139394-de4798aa62b6?w=800'
+                                },
+                                {
+                                    id: 'map2',
+                                    title: '艾爾多拉王國主城',
+                                    description: '王國首都的詳細地圖',
+                                    image: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=800'
+                                },
+                                {
+                                    id: 'map3',
+                                    title: '暗影森林區域',
+                                    description: '神秘的暗影森林及周邊地區',
+                                    image: 'https://images.unsplash.com/photo-1511593358241-7eea1f3c84e5?w=800'
+                                }
+                            ]
+                        },
+                        timelineGroups: [
+                            {
+                                id: 'tg1',
+                                name: '📖 本傳',
+                                description: '主要故事線',
+                                collapsed: false,
+                                events: [
+                                    {
+                                        id: 'e1',
+                                        year: '第一年',
+                                        title: '王國建立',
+                                        description: '艾爾多拉王國正式建立，第一任國王加冕'
+                                    },
+                                    {
+                                        id: 'e2',
+                                        year: '第五年',
+                                        title: '魔法學院成立',
+                                        description: '為了培養魔法師，王國建立了第一所魔法學院'
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'tg2',
+                                name: '📜 前傳',
+                                description: '故事發生前的歷史',
+                                collapsed: true,
+                                events: [
+                                    {
+                                        id: 'e3',
+                                        year: '遠古時代',
+                                        title: '神族降臨',
+                                        description: '神族首次降臨艾爾多拉大陸'
+                                    }
+                                ]
+                            }
+                        ],
+                        characters: [
+                            {
+                                id: 'char1',
+                                name: '艾莉亞·星辰',
+                                type: 'main',
+                                role: '魔法劍士',
+                                age: '18歲',
+                                race: '人類',
+                                personality: '勇敢、善良、堅毅',
+                                description: '命運之子，肩負拯救世界的使命',
+                                avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
+                                skills: ['劍術精通', '元素魔法', '治療術'],
+                                titles: ['星辰之女', '命運之子', '光明使者'],
+                                relatedCharacters: [
+                                    { name: '凱爾·暗影', relationship: '戰友' },
+                                    { name: '莉莉絲·月光', relationship: '導師' }
+                                ],
+                                wardrobe: [
+                                    {
+                                        id: 'w1',
+                                        title: '冒險者裝束',
+                                        type: '服裝',
+                                        image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400',
+                                        description: '日常冒險時穿著的輕便服裝'
+                                    },
+                                    {
+                                        id: 'w2',
+                                        title: '正式禮服',
+                                        type: '服裝',
+                                        image: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=400',
+                                        description: '參加王國宴會的華麗禮服'
+                                    },
+                                    {
+                                        id: 'w3',
+                                        title: '戰鬥插畫',
+                                        type: '插畫',
+                                        image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400',
+                                        description: '戰鬥場景的完整插畫'
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'char2',
+                                name: '凱爾·暗影',
+                                type: 'main',
+                                role: '暗夜刺客',
+                                age: '20歲',
+                                race: '半精靈',
+                                personality: '冷靜、神秘、忠誠',
+                                description: '來自暗影森林的神秘刺客',
+                                avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
+                                skills: ['暗殺術', '隱身', '暗影魔法'],
+                                titles: ['暗夜之刃', '影之行者'],
+                                relatedCharacters: [
+                                    { name: '艾莉亞·星辰', relationship: '戰友' }
+                                ],
+                                wardrobe: [
+                                    {
+                                        id: 'w4',
+                                        title: '刺客裝束',
+                                        type: '服裝',
+                                        image: 'https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?w=400',
+                                        description: '專業的刺客服裝'
+                                    }
+                                ]
+                            },
+                            {
+                                id: 'char3',
+                                name: '莉莉絲·月光',
+                                type: 'supporting',
+                                role: '大魔法師',
+                                description: '艾莉亞的導師，魔法學院院長',
+                                avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400',
+                                titles: ['月之賢者', '學院院長']
+                            }
+                        ],
+                        combinations: [
+                            {
+                                id: 'combo1',
+                                type: 'CP',
+                                title: '星辰與暗影',
+                                character1: {
+                                    name: '艾莉亞·星辰',
+                                    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400'
+                                },
+                                character2: {
+                                    name: '凱爾·暗影',
+                                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400'
+                                },
+                                description: '光明與黑暗的交織，命運讓他們相遇，愛情讓他們相守'
+                            }
+                        ],
+                        settings: [
+                            {
+                                id: 'set1',
+                                category: '魔法系統',
+                                icon: '✨',
+                                items: ['元素魔法', '召喚魔法', '治療魔法', '禁忌魔法']
+                            },
+                            {
+                                id: 'set2',
+                                category: '種族',
+                                icon: '👥',
+                                items: ['人類', '精靈', '矮人', '獸人', '龍族']
+                            }
+                        ]
+                    }
+                ],
+                
+                authorInfo: {
+                    penName: '夢想作家',
+                    bio: '熱愛創作奇幻故事的作家，致力於打造充滿想像力的世界觀。相信每個故事都有其獨特的魔力，能夠觸動讀者的心靈。',
+                    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400',
+                    socials: [
+                        { platform: 'Twitter', url: 'https://twitter.com' },
+                        { platform: 'Facebook', url: 'https://facebook.com' },
+                        { platform: 'Instagram', url: 'https://instagram.com' }
+                    ]
+                },
+                
+                init() {
+                    this.loadData();
+                    if (this.works.length > 0) {
+                        this.selectedWork = this.works[0];
+                    }
+                },
+                
+                toggleEditMode() {
+                    this.editMode = !this.editMode;
+                    if (this.editMode) {
+                        this.startAutoSave();
+                        this.showNotification('編輯模式已啟用', 'info');
+                    } else {
+                        this.stopAutoSave();
+                        this.saveData();
+                        this.showNotification('已儲存變更', 'success');
+                    }
+                },
+                
+                startAutoSave() {
+                    this.autoSaveInterval = setInterval(() => {
+                        this.saveData();
+                        this.showNotification('自動儲存完成', 'success');
+                    }, 30000);
+                },
+                
+                stopAutoSave() {
+                    if (this.autoSaveInterval) {
+                        clearInterval(this.autoSaveInterval);
+                    }
+                },
+                
+                saveData() {
+                    const data = {
+                        siteTitle: this.siteTitle,
+                        heroTitle: this.heroTitle,
+                        heroSubtitle: this.heroSubtitle,
+                        footerTitle: this.footerTitle,
+                        footerSubtitle: this.footerSubtitle,
+                        footerCopyright: this.footerCopyright,
+                        works: this.works,
+                        authorInfo: this.authorInfo
+                    };
+                    localStorage.setItem('novelWorldData', JSON.stringify(data));
+                },
+                
+                loadData() {
+                    const saved = localStorage.getItem('novelWorldData');
+                    if (saved) {
+                        const data = JSON.parse(saved);
+                        Object.assign(this, data);
+                        if (this.works.length > 0) {
+                            this.selectedWork = this.works[0];
+                        }
+                    }
+                },
+                
+                selectWork(work) {
+                    this.selectedWork = work;
+                    document.getElementById('worldview').scrollIntoView({ behavior: 'smooth' });
+                },
+                
+                // 網站標題編輯
+                editSiteTitle() {
+                    const newTitle = prompt('輸入網站標題：', this.siteTitle);
+                    if (newTitle) {
+                        this.siteTitle = newTitle;
+                        this.saveData();
+                    }
+                },
+                
+                editHeroTitle() {
+                    const newTitle = prompt('輸入主標題：', this.heroTitle);
+                    if (newTitle) {
+                        this.heroTitle = newTitle;
+                        this.saveData();
+                    }
+                },
+                
+                editHeroSubtitle() {
+                    const newSubtitle = prompt('輸入副標題：', this.heroSubtitle);
+                    if (newSubtitle) {
+                        this.heroSubtitle = newSubtitle;
+                        this.saveData();
+                    }
+                },
+                
+                editFooterTitle() {
+                    const newTitle = prompt('輸入 Footer 標題：', this.footerTitle);
+                    if (newTitle) {
+                        this.footerTitle = newTitle;
+                        this.saveData();
+                    }
+                },
+                
+                editFooterSubtitle() {
+                    const newSubtitle = prompt('輸入 Footer 副標題：', this.footerSubtitle);
+                    if (newSubtitle) {
+                        this.footerSubtitle = newSubtitle;
+                        this.saveData();
+                    }
+                },
+                
+                editFooterCopyright() {
+                    const newCopyright = prompt('輸入版權資訊：', this.footerCopyright);
+                    if (newCopyright) {
+                        this.footerCopyright = newCopyright;
+                        this.saveData();
+                    }
+                },
+                
+                // 作品管理
+                addWork() {
+                    const title = prompt('輸入作品標題：');
+                    if (!title) return;
+                    
+                    const newWork = {
+                        id: 'work' + Date.now(),
+                        title: title,
+                        description: '作品描述',
+                        genre: '類型',
+                        status: '狀態',
+                        cover: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800',
+                        worldView: {
+                            name: '世界名稱',
+                            description: '世界描述',
+                            mapImage: 'https://images.unsplash.com/photo-1569163139394-de4798aa62b6?w=1200',
+                            regions: [],
+                            mapGallery: []
+                        },
+                        timelineGroups: [],
+                        characters: [],
+                        combinations: [],
+                        settings: []
+                    };
+                    
+                    this.works.push(newWork);
+                    this.selectedWork = newWork;
+                    this.saveData();
+                    this.showNotification('作品已新增', 'success');
+                },
+                
+                editWork(work) {
+                    const title = prompt('作品標題：', work.title);
+                    if (title) work.title = title;
+                    
+                    const description = prompt('作品描述：', work.description);
+                    if (description) work.description = description;
+                    
+                    const genre = prompt('類型：', work.genre);
+                    if (genre) work.genre = genre;
+                    
+                    const status = prompt('狀態：', work.status);
+                    if (status) work.status = status;
+                    
+                    const cover = prompt('封面圖片 URL：', work.cover);
+                    if (cover) work.cover = cover;
+                    
+                    this.saveData();
+                    this.showNotification('作品已更新', 'success');
+                },
+                
+                deleteWork(id) {
+                    if (confirm('確定要刪除此作品嗎？')) {
+                        this.works = this.works.filter(w => w.id !== id);
+                        if (this.selectedWork?.id === id) {
+                            this.selectedWork = this.works[0] || null;
+                        }
+                        this.saveData();
+                        this.showNotification('作品已刪除', 'success');
+                    }
+                },
+                
+                // 世界觀編輯
+                editWorldView() {
+                    if (!this.selectedWork) return;
+                    
+                    const name = prompt('世界名稱：', this.selectedWork.worldView.name);
+                    if (name) this.selectedWork.worldView.name = name;
+                    
+                    const description = prompt('世界描述：', this.selectedWork.worldView.description);
+                    if (description) this.selectedWork.worldView.description = description;
+                    
+                    const regions = prompt('主要地區（用逗號分隔）：', this.selectedWork.worldView.regions.join(', '));
+                    if (regions) this.selectedWork.worldView.regions = regions.split(',').map(r => r.trim()).filter(r => r);
+                    
+                    const mapImage = prompt('地圖圖片 URL：', this.selectedWork.worldView.mapImage);
+                    if (mapImage) this.selectedWork.worldView.mapImage = mapImage;
+                    
+                    this.saveData();
+                    this.showNotification('世界觀已更新', 'success');
+                },
+                
+                // 地圖集管理
+                addMap() {
+                    if (!this.selectedWork) return;
+                    
+                    const title = prompt('地圖標題：');
+                    if (!title) return;
+                    
+                    const description = prompt('地圖描述：');
+                    const image = prompt('地圖圖片 URL：');
+                    
+                    if (!this.selectedWork.worldView.mapGallery) {
+                        this.selectedWork.worldView.mapGallery = [];
+                    }
+                    
+                    this.selectedWork.worldView.mapGallery.push({
+                        id: 'map' + Date.now(),
+                        title: title,
+                        description: description || '',
+                        image: image || 'https://images.unsplash.com/photo-1569163139394-de4798aa62b6?w=800'
+                    });
+                    
+                    this.saveData();
+                    this.showNotification('地圖已新增', 'success');
+                },
+                
+                editMap(map) {
+                    const title = prompt('地圖標題：', map.title);
+                    if (title) map.title = title;
+                    
+                    const description = prompt('地圖描述：', map.description);
+                    if (description !== null) map.description = description;
+                    
+                    const image = prompt('地圖圖片 URL：', map.image);
+                    if (image) map.image = image;
+                    
+                    this.saveData();
+                    this.showNotification('地圖已更新', 'success');
+                },
+                
+                deleteMap(id) {
+                    if (confirm('確定要刪除此地圖嗎？')) {
+                        this.selectedWork.worldView.mapGallery = this.selectedWork.worldView.mapGallery.filter(m => m.id !== id);
+                        this.saveData();
+                        this.showNotification('地圖已刪除', 'success');
+                    }
+                },
+                
+                // 時間軸分組管理
+                addTimelineGroup() {
+                    if (!this.selectedWork) return;
+                    
+                    const name = prompt('分組名稱（例如：本傳、前傳）：');
+                    if (!name) return;
+                    
+                    const description = prompt('分組描述：');
+                    
+                    if (!this.selectedWork.timelineGroups) {
+                        this.selectedWork.timelineGroups = [];
+                    }
+                    
+                    this.selectedWork.timelineGroups.push({
+                        id: 'tg' + Date.now(),
+                        name: name,
+                        description: description || '',
+                        collapsed: false,
+                        events: []
+                    });
+                    
+                    this.saveData();
+                    this.showNotification('時間軸分組已新增', 'success');
+                },
+                
+                editTimelineGroup(group) {
+                    const name = prompt('分組名稱：', group.name);
+                    if (name) group.name = name;
+                    
+                    const description = prompt('分組描述：', group.description);
+                    if (description !== null) group.description = description;
+                    
+                    this.saveData();
+                    this.showNotification('時間軸分組已更新', 'success');
+                },
+                
+                deleteTimelineGroup(id) {
+                    if (confirm('確定要刪除此時間軸分組嗎？')) {
+                        this.selectedWork.timelineGroups = this.selectedWork.timelineGroups.filter(g => g.id !== id);
+                        this.saveData();
+                        this.showNotification('時間軸分組已刪除', 'success');
+                    }
+                },
+                
+                addTimelineEvent(group) {
+                    const year = prompt('年份/時期：');
+                    if (!year) return;
+                    
+                    const title = prompt('事件標題：');
+                    if (!title) return;
+                    
+                    const description = prompt('事件描述：');
+                    
+                    group.events.push({
+                        id: 'e' + Date.now(),
+                        year: year,
+                        title: title,
+                        description: description || ''
+                    });
+                    
+                    this.saveData();
+                    this.showNotification('時間軸事件已新增', 'success');
+                },
+                
+                editTimelineEvent(group, event) {
+                    const year = prompt('年份/時期：', event.year);
+                    if (year) event.year = year;
+                    
+                    const title = prompt('事件標題：', event.title);
+                    if (title) event.title = title;
+                    
+                    const description = prompt('事件描述：', event.description);
+                    if (description !== null) event.description = description;
+                    
+                    this.saveData();
+                    this.showNotification('時間軸事件已更新', 'success');
+                },
+                
+                deleteTimelineEvent(groupId, eventId) {
+                    if (confirm('確定要刪除此事件嗎？')) {
+                        const group = this.selectedWork.timelineGroups.find(g => g.id === groupId);
+                        if (group) {
+                            group.events = group.events.filter(e => e.id !== eventId);
+                            this.saveData();
+                            this.showNotification('時間軸事件已刪除', 'success');
+                        }
+                    }
+                },
+                
+                // 角色管理
+                addCharacter(type) {
+                    if (!this.selectedWork) return;
+                    
+                    const name = prompt('角色名稱：');
+                    if (!name) return;
+                    
+                    const newChar = {
+                        id: 'char' + Date.now(),
+                        name: name,
+                        type: type,
+                        role: '角色定位',
+                        description: '角色描述',
+                        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
+                        titles: [],
+                        relatedCharacters: []
+                    };
+                    
+                    if (type === 'main') {
+                        newChar.age = '年齡';
+                        newChar.race = '種族';
+                        newChar.personality = '性格';
+                        newChar.skills = [];
+                        newChar.wardrobe = [];
+                    }
+                    
+                    if (!this.selectedWork.characters) {
+                        this.selectedWork.characters = [];
+                    }
+                    
+                    this.selectedWork.characters.push(newChar);
+                    this.saveData();
+                    this.showNotification('角色已新增', 'success');
+                },
+                
+                editCharacter(char) {
+                    const name = prompt('角色名稱：', char.name);
+                    if (name) char.name = name;
+                    
+                    const role = prompt('角色定位：', char.role);
+                    if (role) char.role = role;
+                    
+                    const description = prompt('角色描述：', char.description);
+                    if (description) char.description = description;
+                    
+                    const avatar = prompt('頭像 URL：', char.avatar);
+                    if (avatar) char.avatar = avatar;
+                    
+                    const titles = prompt('稱號（用逗號分隔）：', char.titles?.join(', ') || '');
+                    if (titles !== null) char.titles = titles.split(',').map(t => t.trim()).filter(t => t);
+                    
+                    if (char.type === 'main') {
+                        const age = prompt('年齡：', char.age);
+                        if (age) char.age = age;
+                        
+                        const race = prompt('種族：', char.race);
+                        if (race) char.race = race;
+                        
+                        const personality = prompt('性格：', char.personality);
+                        if (personality) char.personality = personality;
+                    }
+                    
+                    this.saveData();
+                    this.showNotification('角色已更新', 'success');
+                },
+                
+                deleteCharacter(id) {
+                    if (confirm('確定要刪除此角色嗎？')) {
+                        this.selectedWork.characters = this.selectedWork.characters.filter(c => c.id !== id);
+                        this.saveData();
+                        this.showNotification('角色已刪除', 'success');
+                    }
+                },
+                
+                // 衣櫃管理
+                openWardrobe(char) {
+                    this.currentCharacter = char;
+                    this.wardrobeModal = true;
+                },
+                
+                addWardrobeItem() {
+                    if (!this.currentCharacter) return;
+                    
+                    const title = prompt('服裝/插畫名稱：');
+                    if (!title) return;
+                    
+                    const type = prompt('類型（服裝/插畫/胸像）：', '服裝');
+                    const image = prompt('圖片 URL：');
+                    const description = prompt('描述：');
+                    
+                    if (!this.currentCharacter.wardrobe) {
+                        this.currentCharacter.wardrobe = [];
+                    }
+                    
+                    this.currentCharacter.wardrobe.push({
+                        id: 'w' + Date.now(),
+                        title: title,
+                        type: type || '服裝',
+                        image: image || 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400',
+                        description: description || ''
+                    });
+                    
+                    this.saveData();
+                    this.showNotification('衣櫃項目已新增', 'success');
+                },
+                
+                editWardrobeItem(item) {
+                    const title = prompt('名稱：', item.title);
+                    if (title) item.title = title;
+                    
+                    const type = prompt('類型（服裝/插畫/胸像）：', item.type);
+                    if (type) item.type = type;
+                    
+                    const image = prompt('圖片 URL：', item.image);
+                    if (image) item.image = image;
+                    
+                    const description = prompt('描述：', item.description);
+                    if (description !== null) item.description = description;
+                    
+                    this.saveData();
+                    this.showNotification('衣櫃項目已更新', 'success');
+                },
+                
+                deleteWardrobeItem(id) {
+                    if (confirm('確定要刪除此項目嗎？')) {
+                        this.currentCharacter.wardrobe = this.currentCharacter.wardrobe.filter(w => w.id !== id);
+                        this.saveData();
+                        this.showNotification('衣櫃項目已刪除', 'success');
+                    }
+                },
+                
+                // CP/CB 組合管理
+                addCombination() {
+                    if (!this.selectedWork) return;
+                    
+                    const type = prompt('類型（CP/CB）：', 'CP');
+                    if (!type) return;
+                    
+                    const title = prompt('組合名稱：');
+                    if (!title) return;
+                    
+                    if (!this.selectedWork.combinations) {
+                        this.selectedWork.combinations = [];
+                    }
+                    
+                    this.selectedWork.combinations.push({
+                        id: 'combo' + Date.now(),
+                        type: type.toUpperCase(),
+                        title: title,
+                        character1: { name: '角色1', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400' },
+                        character2: { name: '角色2', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400' },
+                        description: '關係描述'
+                    });
+                    
+                    this.saveData();
+                    this.showNotification('組合已新增', 'success');
+                },
+                
+                editCombination(combo) {
+                    const type = prompt('類型（CP/CB）：', combo.type);
+                    if (type) combo.type = type.toUpperCase();
+                    
+                    const title = prompt('組合名稱：', combo.title);
+                    if (title) combo.title = title;
+                    
+                    const char1Name = prompt('角色1名稱：', combo.character1.name);
+                    if (char1Name) combo.character1.name = char1Name;
+                    
+                    const char1Avatar = prompt('角色1頭像 URL：', combo.character1.avatar);
+                    if (char1Avatar) combo.character1.avatar = char1Avatar;
+                    
+                    const char2Name = prompt('角色2名稱：', combo.character2.name);
+                    if (char2Name) combo.character2.name = char2Name;
+                    
+                    const char2Avatar = prompt('角色2頭像 URL：', combo.character2.avatar);
+                    if (char2Avatar) combo.character2.avatar = char2Avatar;
+                    
+                    const description = prompt('關係描述：', combo.description);
+                    if (description) combo.description = description;
+                    
+                    this.saveData();
+                    this.showNotification('組合已更新', 'success');
+                },
+                
+                deleteCombination(id) {
+                    if (confirm('確定要刪除此組合嗎？')) {
+                        this.selectedWork.combinations = this.selectedWork.combinations.filter(c => c.id !== id);
+                        this.saveData();
+                        this.showNotification('組合已刪除', 'success');
+                    }
+                },
+                
+                // 設定集管理
+                addSetting() {
+                    if (!this.selectedWork) return;
+                    
+                    const category = prompt('設定分類名稱：');
+                    if (!category) return;
+                    
+                    const icon = prompt('圖示（emoji）：', '⚙️');
+                    const items = prompt('設定項目（每行一個，用逗號分隔）：');
+                    
+                    if (!this.selectedWork.settings) {
+                        this.selectedWork.settings = [];
+                    }
+                    
+                    this.selectedWork.settings.push({
+                        id: 'set' + Date.now(),
+                        category: category,
+                        icon: icon || '⚙️',
+                        items: items ? items.split(',').map(i => i.trim()).filter(i => i) : []
+                    });
+                    
+                    this.saveData();
+                    this.showNotification('設定已新增', 'success');
+                },
+                
+                editSetting(setting) {
+                    const category = prompt('設定分類名稱：', setting.category);
+                    if (category) setting.category = category;
+                    
+                    const icon = prompt('圖示（emoji）：', setting.icon);
+                    if (icon) setting.icon = icon;
+                    
+                    const items = prompt('設定項目（用逗號分隔）：', setting.items.join(', '));
+                    if (items !== null) setting.items = items.split(',').map(i => i.trim()).filter(i => i);
+                    
+                    this.saveData();
+                    this.showNotification('設定已更新', 'success');
+                },
+                
+                deleteSetting(id) {
+                    if (confirm('確定要刪除此設定嗎？')) {
+                        this.selectedWork.settings = this.selectedWork.settings.filter(s => s.id !== id);
+                        this.saveData();
+                        this.showNotification('設定已刪除', 'success');
+                    }
+                },
+                
+                // 作者資訊編輯
+                editAuthor() {
+                    const penName = prompt('筆名：', this.authorInfo.penName);
+                    if (penName) this.authorInfo.penName = penName;
+                    
+                    const bio = prompt('簡介：', this.authorInfo.bio);
+                    if (bio) this.authorInfo.bio = bio;
+                    
+                    const avatar = prompt('頭像 URL：', this.authorInfo.avatar);
+                    if (avatar) this.authorInfo.avatar = avatar;
+                    
+                    const editSocials = confirm('要編輯社群連結嗎？');
+                    if (editSocials) {
+                        this.authorInfo.socials = [];
+                        const platforms = ['Twitter', 'Facebook', 'Instagram', 'Email', 'Website'];
+                        platforms.forEach(platform => {
+                            const url = prompt(`${platform} URL（留空跳過）：`);
+                            if (url) {
+                                this.authorInfo.socials.push({ platform, url });
+                            }
+                        });
+                    }
+                    
+                    this.saveData();
+                    this.showNotification('作者資訊已更新', 'success');
+                },
+                
+                // Lightbox
+                openLightbox(imageUrl) {
+                    document.getElementById('lightbox-img').src = imageUrl;
+                    document.getElementById('lightbox').classList.add('active');
+                },
+                
+                closeLightbox() {
+                    document.getElementById('lightbox').classList.remove('active');
+                },
+                
+                // 資料匯出/匯入
+                exportData() {
+                    const data = {
+                        siteTitle: this.siteTitle,
+                        heroTitle: this.heroTitle,
+                        heroSubtitle: this.heroSubtitle,
+                        footerTitle: this.footerTitle,
+                        footerSubtitle: this.footerSubtitle,
+                        footerCopyright: this.footerCopyright,
+                        works: this.works,
+                        authorInfo: this.authorInfo,
+                        exportDate: new Date().toISOString(),
+                        version: '1.0'
+                    };
+                    
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `novel-world-${Date.now()}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    
+                    this.showNotification('資料已匯出', 'success');
+                },
+                
+                importData(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            Object.assign(this, data);
+                            if (this.works.length > 0) {
+                                this.selectedWork = this.works[0];
+                            }
+                            this.saveData();
+                            this.showNotification('資料已匯入', 'success');
+                        } catch (error) {
+                            alert('匯入失敗：檔案格式錯誤');
+                        }
+                    };
+                    reader.readAsText(file);
+                },
+                
+                downloadHTML() {
+                    this.saveData();
+                    const htmlContent = document.documentElement.outerHTML;
+                    const blob = new Blob([htmlContent], { type: 'text/html' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `novel-world-${Date.now()}.html`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    
+                    this.showNotification('網頁已下載', 'success');
+                },
+                
+                showNotification(message, type = 'info') {
+                    // 簡單的通知實現
+                    const toast = document.createElement('div');
+                    toast.className = `alert alert-${type} fixed top-4 right-4 w-auto z-50 animate__animated animate__fadeInRight`;
+                    toast.innerHTML = `<span>${message}</span>`;
+                    document.body.appendChild(toast);
+                    
+                    setTimeout(() => {
+                        toast.classList.add('animate__fadeOutRight');
+                        setTimeout(() => toast.remove(), 1000);
+                    }, 3000);
+                }
+            };
+        }
+    </script>
+
+</body></html>

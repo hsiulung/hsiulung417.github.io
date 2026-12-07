@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台股戰略交易工具 - 降成本專用</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', "Microsoft JhengHei", sans-serif; background-color: #f3f4f6; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .tab-active { border-bottom: 3px solid #3b82f6; color: #3b82f6; }
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .canvas-container { position: relative; height: 300px; width: 100%; }
+        #strategyCanvas { width: 100%; height: 100%; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+<div class="max-w-5xl mx-auto">
+    <header class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-800">台股交易戰略工具 <span class="text-sm font-normal text-slate-500">v2.0 (2026 Edition)</span></h1>
+            <p class="text-slate-600">專為「降成本策略」設計的單機 SPA 工具</p>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="exportData()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-sm transition">匯出 CSV</button>
+            <button onclick="resetAll()" class="px-4 py-2 bg-red-100 text-red-600 hover:bg-red-200 rounded-lg text-sm transition">全部清空</button>
+        </div>
+    </header>
+
+    <nav class="flex space-x-8 border-b border-slate-200 mb-8 overflow-x-auto whitespace-nowrap">
+        <button onclick="switchTab('strategy')" id="tab-strategy" class="py-4 px-2 font-semibold tab-active transition-all">降成本戰略</button>
+        <button onclick="switchTab('calculator')" id="tab-calculator" class="py-4 px-2 font-semibold text-slate-500 hover:text-blue-500 transition-all">手續費計算</button>
+        <button onclick="switchTab('ex-div')" id="tab-ex-div" class="py-4 px-2 font-semibold text-slate-500 hover:text-blue-500 transition-all">除權息計算</button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main>
+        <!-- Tab 1: Strategy Simulator -->
+        <section id="content-strategy" class="space-y-6">
+            <!-- NEW: Lazy Input Quick Setup -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm border-l-4 border-amber-400 bg-amber-50/30 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-700">快速初始化 (懶人模式)</h3>
+                    <span class="text-xs bg-amber-200 text-amber-700 px-2 py-1 rounded-md font-bold">適合已有總持股者</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">目前總持股數</label>
+                        <input type="number" id="lazy-shares" placeholder="App 上的總股數" class="w-full p-2 border border-slate-200 rounded-lg outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">目前平均成本</label>
+                        <input type="number" id="lazy-avg" placeholder="App 上的均價" class="w-full p-2 border border-slate-200 rounded-lg outline-none">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="lazyInit()" class="w-full py-2 bg-slate-800 text-white font-bold rounded-lg hover:bg-slate-900 transition shadow-md">一鍵設定總持股</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Input Column -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="glass-card p-6 rounded-2xl shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-slate-700">自定義批次</h3>
+                            <button onclick="toggleVirtualSlice()" id="btn-toggle-slice" class="text-xs text-blue-600 font-bold border border-blue-200 px-2 py-1 rounded hover:bg-blue-50">切換虛擬拆分模式</button>
+                        </div>
+                        
+                        <!-- Standard Batch Mode -->
+                        <div id="mode-standard" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">新增單筆批次股數</label>
+                                <input type="number" id="inp-shares" placeholder="例如: 1000" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">該筆買入單價</label>
+                                <input type="number" id="inp-price" placeholder="例如: 150.5" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                            </div>
+                            <button onclick="addBatch()" class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition">新增至清單</button>
+                        </div>
+
+                        <!-- Virtual Slice Mode (Lazy Strategy) -->
+                        <div id="mode-virtual" class="hidden space-y-4 border-2 border-blue-100 p-4 rounded-xl bg-blue-50/20">
+                            <p class="text-xs text-slate-500 mb-2">從總持股中「指認」出一部分高價股來模擬</p>
+                            <div>
+                                <label class="block text-xs font-bold text-blue-600 uppercase mb-1">指認高成本股數</label>
+                                <input type="number" id="v-slice-shares" placeholder="例如: 1000" class="w-full p-3 bg-white border border-blue-200 rounded-xl outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-blue-600 uppercase mb-1">指認買入單價</label>
+                                <input type="number" id="v-slice-price" placeholder="例如: 180 (高於均價)" class="w-full p-3 bg-white border border-blue-200 rounded-xl outline-none">
+                            </div>
+                            <button onclick="simulateVirtualSlice()" class="w-full py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition shadow-lg">模擬指認賣出</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl shadow-sm bg-blue-50/50">
+                        <h3 class="text-lg font-bold mb-4 text-slate-700">2. 戰略參數</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">預計賣出價</label>
+                                <input type="number" id="sim-sell-price" value="160" class="w-full p-3 bg-white border border-slate-200 rounded-xl outline-none">
+                            </div>
+                            <div class="flex items-center justify-between p-2 bg-white rounded-xl border border-slate-200">
+                                <span class="text-sm font-semibold text-slate-600 px-2">證券類型</span>
+                                <select id="sim-type" class="bg-transparent outline-none font-bold text-blue-600">
+                                    <option value="stock">一般個股 (0.3%)</option>
+                                    <option value="etf">ETF (0.1%)</option>
+                                    <option value="daytrade">當沖模式 (0.15%)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Column -->
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="glass-card p-6 rounded-2xl shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-slate-700">當前持股與模擬分析</h3>
+                            <div id="stat-summary" class="text-sm font-medium text-slate-500">
+                                共 0 股 | 均價 0.00
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead>
+                                    <tr class="text-xs font-bold text-slate-400 border-b border-slate-100">
+                                        <th class="pb-3 px-2">批次</th>
+                                        <th class="pb-3 px-2">股數</th>
+                                        <th class="pb-3 px-2">單價</th>
+                                        <th class="pb-3 px-2">佔比</th>
+                                        <th class="pb-3 px-2">戰略操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="batch-list" class="text-sm">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Section -->
+                    <div class="glass-card p-6 rounded-2xl shadow-sm">
+                        <h3 class="text-lg font-bold mb-4 text-slate-700">成本降幅視覺化</h3>
+                        <div class="canvas-container" id="canvas-wrapper">
+                            <canvas id="strategyCanvas"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                            <div class="p-3 bg-slate-50 rounded-xl">
+                                <div class="text-[10px] font-bold text-slate-400 uppercase">原始均價</div>
+                                <div id="v-old-avg" class="text-xl font-bold text-slate-700">-</div>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">
+                                <div class="text-[10px] font-bold text-blue-400 uppercase">模擬新均價</div>
+                                <div id="v-new-avg" class="text-xl font-bold text-blue-600">-</div>
+                            </div>
+                            <div class="p-3 bg-green-50 rounded-xl">
+                                <div class="text-[10px] font-bold text-green-400 uppercase">降幅</div>
+                                <div id="v-drop" class="text-xl font-bold text-green-600">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Calculator -->
+        <section id="content-calculator" class="hidden glass-card p-8 rounded-2xl shadow-sm">
+            <h3 class="text-xl font-bold mb-6">手續費與稅金查詢 (2026)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">成交金額</label>
+                        <input type="number" id="calc-amount" oninput="runSimpleCalc()" placeholder="輸入總成交金額" class="w-full p-4 border border-slate-200 rounded-xl outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">手續費折扣 (例如 6折填 0.6)</label>
+                        <input type="number" id="calc-discount" oninput="runSimpleCalc()" value="0.6" class="w-full p-4 border border-slate-200 rounded-xl outline-none">
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl flex flex-col justify-center">
+                    <div class="flex justify-between py-2 border-b border-slate-200">
+                        <span>預估手續費 (低消20)</span>
+                        <span id="res-fee" class="font-bold text-blue-600">0</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b border-slate-200">
+                        <span>證交稅 (0.3%)</span>
+                        <span id="res-tax" class="font-bold text-red-600">0</span>
+                    </div>
+                    <div class="flex justify-between py-4">
+                        <span class="text-lg font-bold">總計支出</span>
+                        <span id="res-total" class="text-lg font-bold">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Ex-Div -->
+        <section id="content-ex-div" class="hidden glass-card p-8 rounded-2xl shadow-sm">
+            <h3 class="text-xl font-bold mb-6">除權息參考價模擬</h3>
+            <div class="max-w-md mx-auto space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2">除權息前一日收盤價</label>
+                    <input type="number" id="ex-price" class="w-full p-4 border border-slate-200 rounded-xl outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">現金股利 (元)</label>
+                        <input type="number" id="ex-cash" value="0" class="w-full p-4 border border-slate-200 rounded-xl outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">股票股利 (元)</label>
+                        <input type="number" id="ex-stock" value="0" class="w-full p-4 border border-slate-200 rounded-xl outline-none">
+                    </div>
+                </div>
+                <button onclick="runExCalc()" class="w-full py-4 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all">計算參考價</button>
+                
+                <div id="ex-result-box" class="hidden mt-6 p-6 bg-green-50 border border-green-100 rounded-2xl text-center">
+                    <p class="text-green-600 font-semibold mb-1">除權息預估參考價</p>
+                    <h2 id="ex-ref-price" class="text-4xl font-black text-green-700">0.00</h2>
+                    <p class="text-xs text-green-500 mt-2">公式：(股價 - 現金) / (1 + 股票股利/10)</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-12 pt-8 border-t border-slate-200 text-center text-slate-400 text-xs">
+        台股交易戰略工具 © 2026 • 基於 0.1425% 標準手續費率計算 • 僅供模擬參考，不構成投資建議
+    </footer>
+</div>
+
+<!-- Notification Toast -->
+<div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+    已更新資料
+</div>
+
+<script>
+let batches = JSON.parse(localStorage.getItem('tw_stock_batches')) || [];
+const CANVAS_ID = 'strategyCanvas';
+
+// Init
+window.onload = () => {
+    renderBatches();
+    initCanvas();
+    window.addEventListener('resize', drawChart);
+};
+
+
+function lazyInit() {
+    const totalS = parseFloat(document.getElementById('lazy-shares').value);
+    const avgP = parseFloat(document.getElementById('lazy-avg').value);
+
+    if (!totalS || !avgP) {
+        showToast("請輸入總股數與總均價");
+        return;
+    }
+
+    if (confirm("這將會清空現有批次，改以單一總持股取代，確定嗎？")) {
+        batches = [{
+            id: Date.now(),
+            shares: totalS,
+            price: avgP,
+            timestamp: new Date().toLocaleDateString() + " (總額初始化)"
+        }];
+        saveAndRender();
+        showToast("已完成初始化");
+    }
+}
+
+function toggleVirtualSlice() {
+    const std = document.getElementById('mode-standard');
+    const virt = document.getElementById('mode-virtual');
+    const btn = document.getElementById('btn-toggle-slice');
+    
+    if (std.classList.contains('hidden')) {
+        std.classList.remove('hidden');
+        virt.classList.add('hidden');
+        btn.innerText = "切換虛擬拆分模式";
+    } else {
+        std.classList.add('hidden');
+        virt.classList.remove('hidden');
+        btn.innerText = "切換手動新增模式";
+    }
+}
+
+function simulateVirtualSlice() {
+    const vShares = parseFloat(document.getElementById('v-slice-shares').value);
+    const vPrice = parseFloat(document.getElementById('v-slice-price').value);
+    const sellPrice = parseFloat(document.getElementById('sim-sell-price').value);
+    
+    if (!vShares || !vPrice || !sellPrice) {
+        showToast("請填寫指認股數、指認價與預計賣價");
+        return;
+    }
+
+    let totalS = 0;
+    let totalC = 0;
+    batches.forEach(b => {
+        totalS += b.shares;
+        totalC += b.shares * b.price;
+    });
+
+    if (vShares > totalS) {
+        showToast("指認股數不能大於總持股數！");
+        return;
+    }
+
+    const type = document.getElementById('sim-type').value;
+    const amount = vShares * sellPrice;
+    const feeRate = 0.001425;
+    const discount = 0.6; 
+    const fee = Math.max(20, Math.floor(amount * feeRate * discount));
+    
+    let taxRate = 0.003;
+    if (type === 'etf') taxRate = 0.001;
+    if (type === 'daytrade') taxRate = 0.0015;
+    const tax = Math.floor(amount * taxRate);
+    const netProceeds = amount - fee - tax;
+
+    // 關鍵邏輯：我們假設「總成本」是由 (vShares * vPrice) + (其餘 * 計算出來的剩餘價) 組成
+    // 但因為用戶很懶，我們直接用目前的「總平均成本」作為計算基底
+    // 剩下的成本 = (原本總股數 * 原本均價) - 賣出實收
+    const remainShares = totalS - vShares;
+    
+    if (remainShares <= 0) {
+        showToast("賣完就沒了，無法計算新成本");
+        return;
+    }
+
+    const oldAvg = totalC / totalS;
+    const newAvg = (totalC - netProceeds) / remainShares;
+    const drop = ((oldAvg - newAvg) / oldAvg * 100).toFixed(2);
+
+    document.getElementById('v-new-avg').innerText = newAvg.toFixed(2);
+    document.getElementById('v-drop').innerText = drop + "%";
+    
+    drawChart(oldAvg, newAvg);
+    showToast(`虛擬試算：賣出 ${vShares} 股 @ ${sellPrice}，均價可降至 ${newAvg.toFixed(2)}`);
+}
+
+    batches.push({
+        id: Date.now(),
+        shares: shares,
+        price: price,
+        timestamp: new Date().toLocaleDateString()
+    });
+
+    saveAndRender();
+    document.getElementById('inp-shares').value = '';
+    document.getElementById('inp-price').value = '';
+    showToast("批次已新增");
+}
+
+function deleteBatch(id) {
+    batches = batches.filter(b => b.id !== id);
+    saveAndRender();
+    showToast("批次已刪除");
+}
+
+function saveAndRender() {
+    localStorage.setItem('tw_stock_batches', JSON.stringify(batches));
+    renderBatches();
+    drawChart();
+}
+
+function renderBatches() {
+    const list = document.getElementById('batch-list');
+    const summaryEl = document.getElementById('stat-summary');
+    list.innerHTML = '';
+
+    if (batches.length === 0) {
+        list.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">目前尚無持股資料</td></tr>';
+        summaryEl.innerText = '共 0 股 | 均價 0.00';
+        return;
+    }
+
+    // Sort batches by price (highest first for strategic selling)
+    batches.sort((a, b) => b.price - a.price);
+
+    let totalShares = 0;
+    let totalCost = 0;
+    batches.forEach(b => {
+        totalShares += b.shares;
+        totalCost += b.shares * b.price;
+    });
+
+    const avgPrice = totalCost / totalShares;
+    summaryEl.innerText = `共 ${totalShares.toLocaleString()} 股 | 均價 ${avgPrice.toFixed(2)}`;
+    document.getElementById('v-old-avg').innerText = avgPrice.toFixed(2);
+
+    batches.forEach((b, idx) => {
+        const percentage = ((b.shares / totalShares) * 100).toFixed(1);
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-slate-50 hover:bg-slate-50 transition";
+        tr.innerHTML = `
+            <td class="py-4 px-2 font-medium text-slate-400">${idx + 1}</td>
+            <td class="py-4 px-2 font-bold">${b.shares.toLocaleString()}</td>
+            <td class="py-4 px-2 font-bold ${b.price > avgPrice ? 'text-red-500' : 'text-slate-700'}">${b.price.toFixed(2)}</td>
+            <td class="py-4 px-2 text-slate-400 text-xs">${percentage}%</td>
+            <td class="py-4 px-2">
+                <button onclick="simulateSelling(${b.id})" class="text-blue-500 font-bold hover:underline mr-3">模擬賣出</button>
+                <button onclick="deleteBatch(${b.id})" class="text-slate-300 hover:text-red-500 transition">刪除</button>
+            </td>
+        `;
+        list.appendChild(tr);
+    });
+}
+
+function simulateSelling(id) {
+    const target = batches.find(b => b.id === id);
+    if (!target) return;
+
+    const sellPrice = parseFloat(document.getElementById('sim-sell-price').value) || 0;
+    const type = document.getElementById('sim-type').value;
+    
+    let totalShares = 0;
+    let totalCost = 0;
+    batches.forEach(b => {
+        totalShares += b.shares;
+        totalCost += b.shares * b.price;
+    });
+
+    // 1. Calculate proceeds after tax and fee for this batch
+    const amount = target.shares * sellPrice;
+    const feeRate = 0.001425;
+    const discount = 0.6; // Default 6折
+    const fee = Math.max(20, Math.floor(amount * feeRate * discount));
+    
+    let taxRate = 0.003; // Stock
+    if (type === 'etf') taxRate = 0.001;
+    if (type === 'daytrade') taxRate = 0.0015;
+    const tax = Math.floor(amount * taxRate);
+    
+    const netProceeds = amount - fee - tax;
+
+    // 2. Calculate New Average Cost
+    // New Cost = (Total Original Cost - Net Proceeds) / (Remaining Shares)
+    const remainShares = totalShares - target.shares;
+    
+    if (remainShares <= 0) {
+        showToast("賣出後就沒持股了，無法計算新成本");
+        return;
+    }
+
+    const newAvg = (totalCost - netProceeds) / remainShares;
+    const oldAvg = totalCost / totalShares;
+    const drop = ((oldAvg - newAvg) / oldAvg * 100).toFixed(2);
+
+    // Update UI
+    document.getElementById('v-new-avg').innerText = newAvg.toFixed(2);
+    document.getElementById('v-drop').innerText = drop + "%";
+    
+    // Draw on Canvas
+    drawChart(oldAvg, newAvg);
+    showToast(`模擬成功：成本從 ${oldAvg.toFixed(2)} 降至 ${newAvg.toFixed(2)}`);
+}
+
+function initCanvas() {
+    const canvas = document.getElementById(CANVAS_ID);
+    const container = document.getElementById('canvas-wrapper');
+    canvas.width = container.clientWidth;
+    canvas.height = container.clientHeight;
+}
+
+function drawChart(oldVal, newVal) {
+    const canvas = document.getElementById(CANVAS_ID);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    if (!oldVal) {
+        // Placeholder
+        ctx.fillStyle = '#f1f5f9';
+        ctx.textAlign = 'center';
+        ctx.font = '14px Inter';
+        ctx.fillText('點擊「模擬賣出」查看變化圖表', w/2, h/2);
+        return;
+    }
+
+    const padding = 60;
+    const barWidth = 80;
+    const maxVal = Math.max(oldVal, newVal) * 1.2;
+    
+    function getY(val) {
+        return h - padding - (val / maxVal) * (h - padding * 2);
+    }
+
+    // Draw Axes
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding, h - padding);
+    ctx.lineTo(w - padding, h - padding);
+    ctx.stroke();
+
+    // Bar 1 (Old)
+    const y1 = getY(oldVal);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.roundRect(w/3 - barWidth/2, y1, barWidth, h - padding - y1, 8);
+    ctx.fill();
+    
+    // Bar 2 (New)
+    const y2 = getY(newVal);
+    const grad = ctx.createLinearGradient(0, y2, 0, h - padding);
+    grad.addColorStop(0, '#3b82f6');
+    grad.addColorStop(1, '#60a5fa');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(2*w/3 - barWidth/2, y2, barWidth, h - padding - y2, 8);
+    ctx.fill();
+
+    // Labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 12px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('原本均價', w/3, h - padding + 20);
+    ctx.fillText('戰略新均價', 2*w/3, h - padding + 20);
+    
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 16px Inter';
+    ctx.fillText(oldVal.toFixed(2), w/3, y1 - 10);
+    ctx.fillText(newVal.toFixed(2), 2*w/3, y2 - 10);
+
+    // Draw "Drop" arrow
+    if (newVal < oldVal) {
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(w/3 + barWidth/2, y1);
+        ctx.lineTo(2*w/3 - barWidth/2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+}
+
+// --- Tab & Helper Logic ---
+
+function switchTab(tabId) {
+    const tabs = ['strategy', 'calculator', 'ex-div'];
+    tabs.forEach(t => {
+        document.getElementById(`content-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).classList.remove('tab-active');
+        document.getElementById(`tab-${t}`).classList.add('text-slate-500');
+    });
+
+    document.getElementById(`content-${tabId}`).classList.remove('hidden');
+    document.getElementById(`tab-${tabId}`).classList.add('tab-active');
+    document.getElementById(`tab-${tabId}`).classList.remove('text-slate-500');
+    
+    if (tabId === 'strategy') {
+        setTimeout(initCanvas, 50);
+        setTimeout(drawChart, 100);
+    }
+}
+
+function runSimpleCalc() {
+    const amt = parseFloat(document.getElementById('calc-amount').value) || 0;
+    const disc = parseFloat(document.getElementById('calc-discount').value) || 1;
+    
+    const fee = Math.max(20, Math.floor(amt * 0.001425 * disc));
+    const tax = Math.floor(amt * 0.003);
+    
+    document.getElementById('res-fee').innerText = fee.toLocaleString();
+    document.getElementById('res-tax').innerText = tax.toLocaleString();
+    document.getElementById('res-total').innerText = (fee + tax).toLocaleString();
+}
+
+function runExCalc() {
+    const p = parseFloat(document.getElementById('ex-price').value);
+    const c = parseFloat(document.getElementById('ex-cash').value) || 0;
+    const s = parseFloat(document.getElementById('ex-stock').value) || 0;
+    
+    if (!p) return;
+    
+    const res = (p - c) / (1 + (s / 10));
+    document.getElementById('ex-result-box').classList.remove('hidden');
+    document.getElementById('ex-ref-price').innerText = res.toFixed(2);
+}
+
+function resetAll() {
+    if (confirm("確定要刪除所有本地資料嗎？")) {
+        batches = [];
+        saveAndRender();
+    }
+}
+
+function exportData() {
+    if (batches.length === 0) return;
+    let csv = "ID,股數,單價,日期\n";
+    batches.forEach(b => {
+        csv += `${b.id},${b.shares},${b.price},${b.timestamp}\n`;
+    });
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('hidden', '');
+    a.setAttribute('href', url);
+    a.setAttribute('download', 'stock_batches.csv');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.innerText = msg;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+    }, 2000);
+}
+</script>
+</body>
+</html>

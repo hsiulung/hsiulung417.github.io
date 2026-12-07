@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A4 圖片拼貼列印工具</title>
+<style id="ps"></style>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font:14px/1.45 -apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#e5e7eb;color:#1f2937;display:flex;height:100vh;overflow:hidden}
+.sb{width:340px;background:#fff;border-right:1px solid #d1d5db;display:flex;flex-direction:column;flex-shrink:0}
+.sc{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:17px}h2{font-size:13px;color:#6b7280;margin-bottom:8px}
+section{display:flex;flex-direction:column;gap:8px}section+section{border-top:1px solid #e5e7eb;padding-top:14px}
+label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:13px}
+label.ck{justify-content:flex-start;cursor:pointer}
+select,input[type=number]{padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;background:#fff}
+input[type=number]{width:64px}input[type=range]{flex:1}
+small,.tip{font-size:12px;color:#6b7280;font-weight:400}
+.drop{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border:2px dashed #93c5fd;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:15px;cursor:pointer}
+.drop.over{background:#dbeafe;border-color:#2563eb}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:190px;overflow:auto}
+.th{position:relative;aspect-ratio:1;background:#f3f4f6;border-radius:4px;overflow:hidden;cursor:grab}
+.th img{width:100%;height:100%;object-fit:cover}
+.th i{position:absolute;left:3px;top:3px;background:#2563eb;color:#fff;font:600 10px/1 sans-serif;padding:2px 5px;border-radius:9px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.seg{display:flex;border:1px solid #d1d5db;border-radius:6px;overflow:hidden}
+.seg button{flex:1;padding:7px;border:0;background:#fff;font-size:13px;cursor:pointer}
+.seg button.on{background:#2563eb;color:#fff;font-weight:600}
+.lk{background:none;border:0;color:#6b7280;text-decoration:underline;cursor:pointer;font-size:12px}
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:#374151}
+details[open] summary{margin-bottom:10px}details>div{display:flex;flex-direction:column;gap:8px}
+.ft{padding:12px 16px;border-top:1px solid #e5e7eb;display:flex;flex-direction:column;gap:6px}
+#stat{font-weight:600}#stat.warn{color:#b45309}
+.pri{background:#2563eb;color:#fff;font-weight:700;font-size:15px;padding:11px;border:0;border-radius:6px;cursor:pointer}.pri:hover{background:#1d4ed8}
+.pv{flex:1;overflow:auto;padding:24px}
+#pages{display:flex;flex-direction:column;gap:26px;width:max-content;margin:0 auto}
+.lbl{font-size:12px;color:#4b5563;margin-bottom:4px}
+.pg{position:relative;background:#fff;box-shadow:0 8px 20px #0002;overflow:hidden}
+.it{position:absolute;overflow:hidden;cursor:grab}
+.it img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.it img.cv{object-fit:cover}
+.ol .it{outline:.2mm dashed #9ca3af}
+.ph{position:absolute;border:1px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:22px;cursor:pointer}
+.fl{position:absolute;z-index:3;pointer-events:none}
+.hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:18px}
+.ctl{position:absolute;right:3px;bottom:3px;display:flex;gap:3px;opacity:0;z-index:4}
+.it:hover .ctl,.th:hover .ctl{opacity:1}
+.ctl button{background:#000a;color:#fff;border:0;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:12px}
+.over{outline:3px solid #2563eb!important}
+@media print{html,body{height:auto;overflow:visible;display:block;background:#fff}
+.sb,.lbl,.ctl,.ph,.hint{display:none!important}.pv{overflow:visible;padding:0}
+#pages{zoom:1!important;gap:0;width:auto;margin:0}.pgw{break-after:page}.pgw:last-child{break-after:auto}.pg{box-shadow:none}}
+</style>
+</head>
+<body>
+<aside class="sb">
+<div class="sc">
+  <h1>A4 圖片拼貼列印</h1>
+
+  <section>
+    <label class="drop" id="drop">＋ 加入圖片<small>點擊選取（可多選）、拖曳進來，或 Ctrl+V 貼上</small>
+      <input type="file" id="file" accept="image/*" multiple hidden></label>
+    <div class="tray" id="tray"></div>
+    <div class="row"><small id="cnt"></small><button class="lk" id="clr">清除全部</button></div>
+    <small class="tip">拖曳縮圖（或頁面上的圖）可互換位置。</small>
+  </section>
+
+  <section>
+    <h2>排版</h2>
+    <div class="seg"><button data-m="pack">緊湊拼貼（留白最少）</button><button data-m="grid">固定格子</button></div>
+    <small class="mp">依圖片比例排成整齊的列，不裁切、不變形，自動填滿頁面。</small>
+    <small class="mg">每頁切成固定格數，圖片依序填入。</small>
+    <label>頁數
+      <select data-k="pages"><option value="auto">自動</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
+    <label id="perRow" class="mp">每頁約幾張 <input type="number" data-k="per" min="1" max="20"></label>
+    <label class="mg">每區格數（欄 × 列）
+      <span><select data-k="cols" data-n><option>1</option><option>2</option><option>3</option><option>4</option></select> ×
+      <select data-k="rows" data-n><option>1</option><option>2</option><option>3</option><option>4</option></select></span></label>
+    <label class="mg">圖片顯示
+      <select data-k="fit"><option value="contain">完整顯示（保留空白）</option><option value="cover">填滿格子（裁切邊緣）</option></select></label>
+    <label class="ck"><input type="checkbox" data-k="rot">自動旋轉圖片以減少留白</label>
+    <label class="ck mp"><input type="checkbox" data-k="reorder">自動調整順序以減少留白</label>
+    <label class="ck"><input type="checkbox" data-k="fold">對摺版（每頁分成兩半，各自排版）</label>
+  </section>
+
+  <details>
+    <summary>進階設定</summary>
+    <div>
+      <label>紙張 <select data-k="paper"><option value="a4">A4</option><option value="a3">A3</option><option value="a5">A5</option><option value="b5">B5</option><option value="letter">Letter</option></select></label>
+      <label>方向 <select data-k="orient"><option value="landscape">橫向</option><option value="portrait">直向</option></select></label>
+      <label>圖片間距 <b><span data-o="gap"></span> mm</b></label><input type="range" data-k="gap" min="0" max="20">
+      <label>頁面四周留白 <b><span data-o="pad"></span> mm</b></label><input type="range" data-k="pad" min="0" max="20">
+      <small>多數印表機無法列印邊緣 3–5mm，留白建議 ≥ 5mm。</small>
+      <label class="ck"><input type="checkbox" data-k="outline">圖片外框線（裁切參考）</label>
+      <label class="ck"><input type="checkbox" data-k="foldLine">對摺中線</label>
+      <label>預覽大小 <select data-k="zoom"><option value="fit">符合視窗</option><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>
+    </div>
+  </details>
+</div>
+<div class="ft">
+  <div id="stat"></div>
+  <button class="pri" onclick="print()">列印 / 匯出 PDF</button>
+  <small>列印視窗請選「邊界：無」，並關閉「頁首及頁尾」。</small>
+</div>
+</aside>
+<main class="pv" id="pv"><div id="pages"></div></main>
+
+<script>
+const $=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+const PAPER={a4:[297,210],a3:[420,297],a5:[210,148],b5:[257,182],letter:[279.4,215.9]};
+const S={mode:'pack',pages:'auto',per:4,cols:1,rows:2,fit:'contain',rot:true,reorder:false,fold:true,
+  paper:'a4',orient:'landscape',gap:4,pad:6,outline:true,foldLine:true,zoom:'fit'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('a4t')||'{}'))}catch{}
+let imgs=[],uid=0,drag=null;
+const mm=v=>(+v.toFixed(2))+'mm';
+const asp=(im,f=0)=>(im.r^f)?im.h/im.w:im.w/im.h;
+
+function dims(){const[a,b]=PAPER[S.paper];return S.orient==='landscape'?[a,b]:[b,a]}
+function regions(W,H){const p=S.pad;
+  if(!S.fold)return[[p,p,W-2*p,H-2*p]];
+  return W>=H?[[p,p,W/2-2*p,H-2*p],[W/2+p,p,W/2-2*p,H-2*p]]:[[p,p,W-2*p,H/2-2*p],[p,H/2+p,W-2*p,H/2-2*p]]}
+
+/* ---- 緊湊拼貼：把一組圖排成「等寬的列」，整體縮放塞進區塊 ---- */
+function evalRegion(a,W,H,g){
+  const n=a.length;let best={area:-1};
+  const tr=rows=>{const hs=[],sas=[];let sh=0;
+    for(const[s,e]of rows){let sa=0;for(let i=s;i<e;i++)sa+=a[i];sas.push(sa);const h=(W-g*(e-s-1))/sa;hs.push(h);sh+=h}
+    const av=H-g*(rows.length-1);if(av<=0)return;
+    const f=Math.min(1,av/sh);let ar=0;sas.forEach((sa,j)=>ar+=sa*(hs[j]*f)**2);
+    if(ar>best.area)best={area:ar,rows,hs,f}};
+  if(n<=10){for(let m=0;m<1<<(n-1);m++){const rows=[];let s=0;for(let i=0;i<n;i++)if(i==n-1||m>>i&1){rows.push([s,i+1]);s=i+1}tr(rows)}}
+  else{const tot=a.reduce((x,y)=>x+y,0);
+    for(let k=1;k<=6;k++){const rows=[];let s=0,c=0;for(let i=0;i<n;i++){c+=a[i];if(i==n-1||(c>=tot/k*(rows.length+1)&&rows.length<k-1)){rows.push([s,i+1]);s=i+1}}tr(rows)}}
+  return best}
+function solveSeg(list,box){
+  const fl=list.map(()=>0),A=()=>list.map((im,i)=>asp(im,fl[i])),[,,W,H]=box;
+  let best=evalRegion(A(),W,H,S.gap);
+  if(S.rot)for(let p=0;p<2;p++)for(let i=0;i<list.length;i++){fl[i]^=1;const r=evalRegion(A(),W,H,S.gap);if(r.area>best.area)best=r;else fl[i]^=1}
+  best.fl=fl.slice();return best}
+function dpSplit(o,R,box){
+  const N=o.length,memo={},seg=(i,j)=>memo[i+','+j]??=solveSeg(o.slice(i,j),box);
+  const dp=Array.from({length:R+1},()=>Array(N+1).fill(-1)),cut=dp.map(r=>r.slice());dp[0][0]=0;
+  for(let r=1;r<=R;r++)for(let j=r;j<=N;j++)for(let i=r-1;i<j;i++)if(dp[r-1][i]>=0){const v=dp[r-1][i]+seg(i,j).area;if(v>dp[r][j]){dp[r][j]=v;cut[r][j]=i}}
+  if(dp[R][N]<0)return null;
+  const segs=[];for(let r=R,j=N;r>0;r--){const i=cut[r][j];segs.unshift([i,j,seg(i,j)]);j=i}
+  return{area:dp[R][N],segs}}
+function place(list,b,box){
+  const[bx,by,bw,bh]=box,g=S.gap,{rows,hs,f,fl}=b,out=[];
+  let y=by+(bh-(hs.reduce((x,h)=>x+h*f,0)+g*(rows.length-1)))/2;
+  rows.forEach(([s,e],j)=>{const h=hs[j]*f,ws=[];let rw=g*(e-s-1);
+    for(let i=s;i<e;i++){const w=asp(list[i],fl[i])*h;ws.push(w);rw+=w}
+    let x=bx+(bw-rw)/2;
+    for(let i=s;i<e;i++){out.push({im:list[i],x,y,w:ws[i-s],h,rot:list[i].r^fl[i],fit:'contain'});x+=ws[i-s]+g}
+    y+=h+g});
+  return out}
+function pack(P){
+  const[W,H]=dims(),regs=regions(W,H),per=regs.length,N=imgs.length;
+  if(!P)P=Math.max(1,Math.ceil(N/Math.max(1,S.per)));
+  const R=Math.min(P*per,N);let orders=[imgs.slice()];
+  if(S.reorder&&N>2){let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+    orders.push([...imgs].sort((x,y)=>asp(x)-asp(y)),[...imgs].sort((x,y)=>asp(y)-asp(x)));
+    for(let t=0;t<60;t++){const o=imgs.slice();for(let i=N-1;i>0;i--){const j=rnd()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}orders.push(o)}}
+  let best=null;const t0=performance.now();
+  for(const o of orders){const r=dpSplit(o,R,regs[0]);if(r&&(!best||r.area>best.area))best={...r,o};if(performance.now()-t0>500)break}
+  const pages=[];
+  best.segs.forEach(([i,j,b],k)=>{const pg=pages[k/per|0]??={items:[],ph:[],u:0,t:0};
+    pg.items.push(...place(best.o.slice(i,j),b,regs[k%per]));pg.u+=b.area});
+  pages.forEach(p=>p.t=regs.reduce((s,b)=>s+b[2]*b[3],0));
+  return{pages,over:0}}
+
+/* ---- 固定格子 ---- */
+function grid(P){
+  const[W,H]=dims(),regs=regions(W,H),per=regs.length,cap=S.cols*S.rows,N=imgs.length,g=S.gap;
+  if(!P)P=Math.max(1,Math.ceil(N/(cap*per)));
+  const pages=[];let n=0;
+  for(let p=0;p<P;p++){const pg={items:[],ph:[],u:0,t:0};pages.push(pg);
+    for(const[bx,by,bw,bh]of regs){pg.t+=bw*bh;
+      const cw=(bw-g*(S.cols-1))/S.cols,ch=(bh-g*(S.rows-1))/S.rows;
+      for(let r=0;r<S.rows;r++)for(let c=0;c<S.cols;c++){
+        const x=bx+c*(cw+g),y=by+r*(ch+g),im=imgs[n++];
+        if(!im){pg.ph.push({x,y,w:cw,h:ch});continue}
+        let rot=im.r,[a,b]=rot?[im.h,im.w]:[im.w,im.h];const sc=(a,b)=>Math.min(cw/a,ch/b);
+        if(S.rot&&sc(b,a)>sc(a,b)){rot^=1;[a,b]=[b,a]}
+        pg.items.push({im,x,y,w:cw,h:ch,rot,fit:S.fit});
+        pg.u+=S.fit==='cover'?cw*ch:a*b*sc(a,b)**2}}}
+  return{pages,over:Math.max(0,N-n)}}
+
+/* ---- 繪製 ---- */
+const ctl=`<div class="ctl"><button data-a="rot" title="旋轉 90°">⟳</button><button data-a="del" title="移除">✕</button></div>`;
+function itemHTML(it){
+  const{im,x,y,w,h,rot,fit}=it;
+  const st=rot?`width:${mm(h)};height:${mm(w)};left:${mm((w-h)/2)};top:${mm((h-w)/2)};transform:rotate(90deg)`:'';
+  return`<div class="it" draggable="true" data-id="${im.id}" style="left:${mm(x)};top:${mm(y)};width:${mm(w)};height:${mm(h)}"><img src="${im.url}" draggable="false" class="${fit==='cover'?'cv':''}" style="${st}">${ctl}</div>`}
+function render(){
+  const[W,H]=dims(),N=imgs.length,P=S.pages==='auto'?0:+S.pages;
+  const res=(N||S.mode==='grid')?(S.mode==='pack'?pack(P):grid(P)):{pages:[{items:[],ph:[],u:0,t:1}],over:0};
+  $('#ps').textContent=`@page{size:${W}mm ${H}mm;margin:0}`;
+  const line=S.fold&&S.foldLine?(W>=H?'<i class="fl" style="left:50%;top:0;bottom:0;border-left:1px dashed #999"></i>':'<i class="fl" style="top:50%;left:0;right:0;border-top:1px dashed #999"></i>'):'';
+  $('#pages').innerHTML=res.pages.map((p,i)=>`<div class="pgw"><div class="lbl">第 ${i+1} 頁　版面利用率 ${Math.round(p.u/p.t*100)}%</div><div class="pg ${S.outline?'ol':''}" style="width:${W}mm;height:${H}mm">${line}${p.items.map(itemHTML).join('')}${p.ph.map(q=>`<div class="ph" style="left:${mm(q.x)};top:${mm(q.y)};width:${mm(q.w)};height:${mm(q.h)}">＋</div>`).join('')}${N||S.mode==='grid'?'':'<div class="hint">請先在左側加入圖片</div>'}</div></div>`).join('');
+  $('#tray').innerHTML=imgs.map((im,i)=>`<div class="th" draggable="true" data-id="${im.id}"><img src="${im.url}" draggable="false"><i>${i+1}</i>${ctl}</div>`).join('');
+  $('#cnt').textContent=N?`已加入 ${N} 張`:'尚未加入圖片';
+  const u=res.pages.reduce((s,p)=>s+p.u,0),t=res.pages.reduce((s,p)=>s+p.t,0),st=$('#stat');
+  st.className=res.over?'warn':'';
+  st.textContent=res.over?`⚠ 有 ${res.over} 張放不下，請增加頁數或格數`:`${res.pages.length} 頁　版面利用率 ${Math.round(u/t*100)}%`;
+  zoom()}
+function zoom(){const[W]=dims();$('#pages').style.zoom=S.zoom==='fit'?Math.min(1,($('#pv').clientWidth-48)/(W*3.7795)):+S.zoom}
+function sync(){
+  qa('.mp').forEach(e=>e.hidden=S.mode!=='pack');qa('.mg').forEach(e=>e.hidden=S.mode!=='grid');
+  $('#perRow').hidden=!(S.mode==='pack'&&S.pages==='auto');
+  qa('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  qa('[data-o]').forEach(e=>e.textContent=S[e.dataset.o]);
+  try{localStorage.setItem('a4t',JSON.stringify(S))}catch{}}
+
+/* ---- 設定綁定 ---- */
+qa('[data-k]').forEach(el=>{const k=el.dataset.k,ck=el.type==='checkbox';
+  el[ck?'checked':'value']=S[k];
+  el.addEventListener('input',()=>{S[k]=ck?el.checked:(el.type==='number'||el.type==='range'||el.dataset.n!=null)?Number(el.value)||0:el.value;sync();render()})});
+qa('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;sync();render()});
+
+/* ---- 圖片管理 ---- */
+async function addFiles(files,at=imgs.length){
+  const out=await Promise.all([...files].filter(f=>f.type.startsWith('image/')).map(f=>new Promise(res=>{
+    const url=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>res({id:++uid,url,w:im.naturalWidth,h:im.naturalHeight,r:0});im.onerror=()=>res(null);im.src=url})));
+  imgs.splice(at,0,...out.filter(Boolean));render()}
+$('#file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('#clr').onclick=()=>{imgs.forEach(i=>URL.revokeObjectURL(i.url));imgs=[];render()};
+addEventListener('paste',e=>{const f=[...e.clipboardData.files];if(f.length)addFiles(f)});
+addEventListener('resize',zoom);
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(b){const id=+b.closest('[data-id]').dataset.id,i=imgs.findIndex(x=>x.id===id);
+    if(b.dataset.a==='rot')imgs[i].r^=1;else{URL.revokeObjectURL(imgs[i].url);imgs.splice(i,1)}
+    render();return}
+  if(e.target.closest('.ph'))$('#file').click()});
+
+document.addEventListener('dragstart',e=>{const t=e.target.closest('[data-id]');if(t){drag=+t.dataset.id;e.dataTransfer.setData('text/plain',drag)}});
+document.addEventListener('dragover',e=>{e.preventDefault();qa('.over').forEach(x=>x.classList.remove('over'));
+  const t=e.target.closest('.it,.th,.drop');if(t)t.classList.add('over')});
+document.addEventListener('drop',e=>{
+  e.preventDefault();qa('.over').forEach(x=>x.classList.remove('over'));
+  const t=e.target.closest('[data-id]'),ti=t?imgs.findIndex(x=>x.id===+t.dataset.id):imgs.length;
+  if(e.dataTransfer.files.length){addFiles(e.dataTransfer.files,ti<0?imgs.length:ti);return}
+  const di=imgs.findIndex(x=>x.id===drag);
+  if(di>=0&&ti>=0&&ti<imgs.length&&di!==ti){[imgs[di],imgs[ti]]=[imgs[ti],imgs[di]];render()}
+  drag=null});
+document.addEventListener('dragend',()=>qa('.over').forEach(x=>x.classList.remove('over')));
+
+sync();render();
+</script>
+</body>
+</html>

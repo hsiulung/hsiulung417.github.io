@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTF 批次轉 DOCX</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1c1e21;--card:#fff;--mut:#6b7280;--ac:#2563eb;--bd:#d9dde3;--ok:#15803d;--er:#b91c1c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--fg:#e6e8eb;--card:#1f2226;--mut:#9aa1ab;--ac:#60a5fa;--bd:#343a42;--ok:#4ade80;--er:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}h1{font-size:22px;margin:0 0 4px}.mut{color:var(--mut);margin:0 0 16px}
+#drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:28px;text-align:center;transition:.15s}
+#drop.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 16px;border-radius:8px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}button:disabled{opacity:.45;cursor:default}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+#bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--ac);transition:.2s}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;margin-top:14px}
+td{padding:8px 10px;border-bottom:1px solid var(--bd);font-size:14px;word-break:break-all}td:nth-child(2){white-space:nowrap;color:var(--mut)}
+.ok{color:var(--ok)}.er{color:var(--er)}a{color:var(--ac)}
+#log{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:12px;max-height:160px;overflow:auto;white-space:pre-wrap;color:var(--mut);margin-top:14px;display:none}
+</style></head><body><main>
+<h1>RTF → DOCX 批次轉檔</h1>
+<p class="mut">全部在瀏覽器本機執行，檔案不會上傳。RTF 內嵌的 BMP 圖片會自動轉成 PNG。</p>
+<div id="drop">把 .rtf 檔案拖曳到這裡，或 <label class="btn"><input id="pick" type="file" multiple accept=".rtf" hidden>選擇檔案</label></div>
+<div class="row">
+<label>無編碼資訊時預設：<select id="cp"><option value="950">繁體中文 Big5</option><option value="936">簡體中文 GBK</option><option value="932">日文 Shift-JIS</option><option value="949">韓文</option><option value="1252">西歐 1252</option></select></label>
+<button id="go" class="p" disabled>開始轉換</button><button id="zip" disabled>下載全部 (ZIP)</button><button id="clr">清空</button></div>
+<div id="bar"><i></i></div>
+<table id="list"></table><pre id="log"></pre>
+</main>
+<script>
+const $=s=>document.querySelector(s);let items=[];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const log=m=>{const l=$('#log');l.style.display='block';l.textContent+=m+'\n';l.scrollTop=1e9};
+function render(){$('#list').innerHTML=items.map(x=>`<tr><td>${esc(x.f.name)}</td><td>${(x.f.size/1024).toFixed(1)} KB</td><td class="${x.cls||''}">${esc(x.st)}</td><td>${x.url?`<a href="${x.url}" download="${esc(x.out)}">下載</a>`:''}</td></tr>`).join('');
+$('#go').disabled=!items.some(x=>!x.data);$('#zip').disabled=!items.some(x=>x.data)}
+const fkey=f=>`${f.name}|${f.size}|${f.lastModified}`;
+function add(fl){const dup=[];for(const f of fl){if(!/\.rtf$/i.test(f.name))continue;
+if(items.some(x=>fkey(x.f)===fkey(f))){dup.push(f.name);continue}items.push({f,st:'待處理'})}
+if(dup.length)log('已略過重複檔案：'+dup.join('、'));render()}
+$('#pick').onchange=e=>{add(e.target.files);e.target.value=''};
+const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');add(e.dataTransfer.files)};
+$('#clr').onclick=()=>{items.forEach(x=>x.url&&URL.revokeObjectURL(x.url));items=[];$('#log').textContent='';$('#log').style.display='none';$('#bar i').style.width=0;render()};
+const MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+$('#go').onclick=async()=>{$('#go').disabled=true;const todo=items.filter(x=>!x.data);let n=0;
+for(const x of todo){x.st='轉換中…';x.cls='';render();
+try{const r=await convert(new Uint8Array(await x.f.arrayBuffer()),+$('#cp').value,m=>log(x.f.name+'：'+m));
+x.data=r.docx;x.out=x.f.name.replace(/\.rtf$/i,'')+'.docx';x.url=URL.createObjectURL(new Blob([r.docx],{type:MIME}));
+x.st=`完成（圖片 ${r.imgs} 張${r.bmp?`，BMP→PNG ${r.bmp} 張`:''}）`;x.cls='ok'}
+catch(e){x.st='失敗：'+e.message;x.cls='er';log(x.f.name+' 失敗：'+e.message)}
+$('#bar i').style.width=(++n/todo.length*100)+'%';render();await new Promise(r=>setTimeout(r))}};
+$('#zip').onclick=async()=>{const seen={},fs=[];for(const x of items.filter(x=>x.data)){let n=x.out;if(seen[n])n=n.replace(/\.docx$/,`(${seen[n]++}).docx`);else seen[n]=1;fs.push({n,d:x.data})}
+const u=URL.createObjectURL(new Blob([await zip(fs)],{type:'application/zip'})),a=document.createElement('a');a.href=u;a.download='converted_docx.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)};
+
+/* ---------- ZIP 寫入（含 deflate，無外部函式庫） ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
+async function deflate(u){const cs=new CompressionStream('deflate-raw'),wr=cs.writable.getWriter();wr.write(u);wr.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
+async function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+for(const f of files){const nm=enc.encode(f.n);let d=f.d,m=0;const crc=crc32(d);
+if(window.CompressionStream&&d.length>64){try{const c=await deflate(d);if(c.length<d.length){d=c;m=8}}catch{}}
+const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(8,m,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,f.d.length,true);h.setUint16(26,nm.length,true);
+parts.push(new Uint8Array(h.buffer),nm,d);
+const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(10,m,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,f.d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+const cl=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+return new Uint8Array(await new Blob([...parts,...cen,new Uint8Array(e.buffer)]).arrayBuffer())}
+
+/* ---------- RTF 解析 ---------- */
+const hex2b=h=>{h=h.replace(/[^0-9a-fA-F]/g,'');const o=new Uint8Array(h.length>>1);for(let i=0;i<o.length;i++)o[i]=parseInt(h.substr(i*2,2),16);return o};
+const CS={1:0,128:932,129:949,134:936,136:950,161:1253,162:1254,177:1255,178:1256,186:1257,204:1251,222:874,238:1250};
+const LAB={932:'shift_jis',936:'gbk',949:'euc-kr',950:'big5',874:'windows-874',65001:'utf-8',10000:'macintosh'};
+const dec=(b,cp)=>{try{return new TextDecoder(LAB[cp]||'windows-'+cp).decode(new Uint8Array(b))}catch{return String.fromCharCode(...b)}};
+const SKIP=new Set('stylesheet info header headerl headerr headerf footer footerl footerr footerf footnote pgdsctbl listtable listoverridetable rsidtbl generator private xmlnstbl themedata colorschememapping datastore latentstyles nonshppict shprslt sn fldinst bkmkstart bkmkend revtbl filetbl operator title author company subject keywords doccomm pnseclvl background template'.split(' '));
+const OK=new Set(['shppict','shpinst','objdata']);
+const SYM={emdash:'—',endash:'–',bullet:'•',lquote:'‘',rquote:'’',ldblquote:'“',rdblquote:'”',emspace:'\u2003',enspace:'\u2002',qmspace:'\u2005'};
+function findBmp(b){for(let i=0;i+54<b.length;i++)if(b[i]===66&&b[i+1]===77){const v=new DataView(b.buffer,b.byteOffset+i),sz=v.getUint32(2,true),off=v.getUint32(10,true),hs=v.getUint32(14,true);
+if([12,40,52,56,108,124].includes(hs)&&off>=14+hs&&off<sz)return b.subarray(i,Math.min(i+sz,b.length))}return null}
+
+function parseRtf(s,defCp){
+const fonts=[],colors=[],images=[],page={};let cpg=defCp,body=[],para={runs:[]},tbl=null,inRow=false,rowDef=null,rowCells=[],cellParas=[],rowBorder=false,hex='',pb=[],fontDef=0,colCur={},fbuf='',pictObj=null;
+let st={b:0,i:0,u:0,s:0,sup:0,sz:24,cf:0,f:0,align:'',li:0,fi:0,ri:0,sa:0,sb:0,uc:1,skip:0,dest:null,first:true,ign:false,root:false,obj:null};const stack=[];
+const pp=()=>({align:st.align,li:st.li,fi:st.fi,ri:st.ri,sa:st.sa,sb:st.sb});
+const cpOf=()=>CS[fonts[st.f]?.charset]||cpg;
+const addText=t=>{if(!para.props)para.props=pp();const key=[st.b,st.i,st.u,st.s,st.sup,st.sz,st.cf,st.f].join(),l=para.runs[para.runs.length-1];
+if(l&&l.key===key&&l.t!=null)l.t+=t;else para.runs.push({key,t,b:st.b,i:st.i,u:st.u,s:st.s,sup:st.sup,sz:st.sz,color:colors[st.cf]||null,font:fonts[st.f]?.name||null})};
+const special=o=>{if(!para.props)para.props=pp();para.runs.push({...o,key:'x'})};
+const put=t=>{switch(st.dest){case'pict':case'objdata':hex+=t;return;
+case'fonttbl':for(const c of t){if(c===';'){(fonts[fontDef]??={}).name=fbuf.trim();fbuf=''}else fbuf+=c}return;
+case'colortbl':for(const c of t)if(c===';'){colors.push(colCur.r==null?null:[colCur.r,colCur.g,colCur.b].map(v=>(v|0).toString(16).padStart(2,'0')).join(''));colCur={}}return;
+case'skip':case'notext':return}addText(t)};
+const flush=()=>{if(pb.length){const t=dec(pb,cpOf());pb=[];put(t)}};
+const text=t=>{if(st.skip){const k=Math.min(st.skip,t.length);st.skip-=k;t=t.slice(k)}if(t){flush();put(t)}};
+const flushTbl=()=>{if(tbl){body.push(tbl);tbl=null}};
+const endPara=()=>{if(!para.props)para.props=pp();const p=para;para={runs:[]};if(inRow)cellParas.push(p);else{flushTbl();body.push(p)}};
+const endCell=()=>{if(para.runs.length||!cellParas.length){if(!para.props)para.props=pp();cellParas.push(para)}para={runs:[]};rowCells.push(cellParas);cellParas=[]};
+const endRow=()=>{(tbl??={rows:[],border:false}).rows.push({x:rowDef?rowDef.slice():[],cells:rowCells});tbl.border||=rowBorder;rowCells=[];rowBorder=false;inRow=false;rowDef=null};
+const endPict=()=>{const o=pictObj;if(!o||st.obj?.has)return;const b=o.bin?Uint8Array.from(o.bin,c=>c.charCodeAt(0)):hex2b(hex);hex='';if(!b.length||!o.kind)return;const img={...o,bytes:b};images.push(img);special({img})};
+const endObj=()=>{const b=hex2b(hex);hex='';const bm=findBmp(b);if(bm&&st.obj){const img={kind:'bmp',bytes:bm,gw:st.obj.gw,gh:st.obj.gh,sx:100,sy:100,w:0,h:0};images.push(img);special({img});st.obj.has=true}};
+const ctl=(w,p)=>{
+if(st.first){st.first=false;if(st.dest!=='skip'){
+if((st.ign&&!OK.has(w))||SKIP.has(w)){st.dest='skip'}
+else if(w==='fonttbl'||w==='colortbl'){st.dest=w;colCur={};return}
+else if(w==='pict'){st.dest='pict';st.root=true;pictObj={kind:null,w:0,h:0,gw:0,gh:0,sx:100,sy:100,bin:null};hex='';return}
+else if(w==='objdata'){st.dest='objdata';st.root=true;hex='';return}
+else if(w==='object'){st.obj={has:false,gw:0,gh:0}}
+else if(w==='sv'){st.dest='notext';return}}}
+if(st.dest==='skip')return;const n=p??0;
+if(st.dest==='pict'){const o=pictObj,K={pngblip:'png',jpegblip:'jpeg',dibitmap:'dib',wbitmap:'wbmp',emfblip:'emf',wmetafile:'wmf'};
+if(K[w])o.kind=K[w];else if(w==='picw')o.w=n;else if(w==='pich')o.h=n;else if(w==='picwgoal')o.gw=n;else if(w==='pichgoal')o.gh=n;else if(w==='picscalex')o.sx=n;else if(w==='picscaley')o.sy=n;return}
+if(st.dest==='colortbl'){if(w==='red')colCur.r=n;else if(w==='green')colCur.g=n;else if(w==='blue')colCur.b=n;return}
+if(st.dest==='fonttbl'){if(w==='f'){fontDef=n;st.f=n}else if(w==='fcharset')(fonts[fontDef]??={}).charset=n;return}
+if(SYM[w]){text(SYM[w]);return}
+if(/^brdr/.test(w)&&w!=='brdrnone'&&inRow){rowBorder=true;return}
+switch(w){
+case'par':endPara();break;case'line':special({br:1});break;case'tab':special({tab:1});break;case'page':special({pb:1});break;
+case'pard':Object.assign(st,{align:'',li:0,fi:0,ri:0,sa:0,sb:0});break;
+case'plain':Object.assign(st,{b:0,i:0,u:0,s:0,sup:0,sz:24});break;
+case'qc':st.align='center';break;case'qr':st.align='right';break;case'qj':st.align='both';break;case'ql':st.align='';break;
+case'li':st.li=n;break;case'fi':st.fi=n;break;case'ri':st.ri=n;break;case'sa':st.sa=n;break;case'sb':st.sb=n;break;
+case'b':st.b=p===0?0:1;break;case'i':st.i=p===0?0:1;break;case'strike':st.s=p===0?0:1;break;
+case'ul':st.u=p===0?0:1;break;case'ulnone':st.u=0;break;
+case'super':st.sup=1;break;case'sub':st.sup=2;break;case'nosupersub':st.sup=0;break;
+case'fs':st.sz=n||24;break;case'cf':st.cf=n;break;case'f':st.f=n;break;case'uc':st.uc=n;break;
+case'u':flush();put(String.fromCharCode(n<0?n+65536:n));st.skip=st.uc;break;
+case'ansicpg':cpg=n;break;
+case'trowd':inRow=true;rowDef=[];rowCells=[];cellParas=[];break;case'cellx':rowDef?.push(n);break;
+case'cell':endCell();break;case'row':endRow();break;
+case'objw':if(st.obj)st.obj.gw=n;break;case'objh':if(st.obj)st.obj.gh=n;break;
+case'paperw':page.w=n;break;case'paperh':page.h=n;break;case'margl':page.ml=n;break;case'margr':page.mr=n;break;case'margt':page.mt=n;break;case'margb':page.mb=n;break;
+default:if(/^ul(d|db|w|th|dash|wave|dot)/.test(w))st.u=1}};
+const N=s.length,RW=/([a-zA-Z]+)(-?\d+)? ?/y,SP=/[{}\\\r\n]/g;let i=0;
+while(i<N){const c=s[i];
+if(c==='{'){flush();stack.push(st);st={...st,first:true,ign:false,root:false};i++}
+else if(c==='}'){flush();if(st.root){if(st.dest==='pict')endPict();else if(st.dest==='objdata')endObj()}st=stack.pop()||st;i++}
+else if(c==='\\'){const d=s[i+1];
+if(d>='a'&&d<='z'||d>='A'&&d<='Z'){RW.lastIndex=i+1;const m=RW.exec(s);i=RW.lastIndex;const w=m[1],p=m[2]===undefined?undefined:+m[2];
+if(w==='bin'){const raw=s.substr(i,p);i+=p;if(st.dest==='pict'&&pictObj)pictObj.bin=raw;continue}ctl(w,p)}
+else if(d==="'"){const h=parseInt(s.substr(i+2,2),16);i+=4;if(st.skip)st.skip--;else pb.push(h)}
+else{i+=2;switch(d){case'*':st.ign=true;break;case'\n':case'\r':flush();if(st.dest!=='skip')endPara();break;case'~':text('\u00a0');break;case'_':text('-');break;case'-':case':':break;default:text(d)}}}
+else if(c==='\r'||c==='\n')i++;
+else{SP.lastIndex=i;const m=SP.exec(s),j=m?m.index:N;text(s.slice(i,j));i=j}}
+flush();if(para.runs.length)endPara();flushTbl();return{body,images,page}}
+
+/* ---------- 圖片處理（BMP → PNG） ---------- */
+function dib2bmp(d){const v=new DataView(d.buffer,d.byteOffset,d.length),hs=v.getUint32(0,true);let pal;
+if(hs===12){const bc=v.getUint16(10,true);pal=(bc<=8?1<<bc:0)*3}
+else{const bc=v.getUint16(14,true),comp=v.getUint32(16,true),cu=v.getUint32(32,true);pal=(cu||(bc<=8?1<<bc:0))*4+(hs===40&&comp===3?12:0)}
+const o=new Uint8Array(14+d.length),ov=new DataView(o.buffer);o[0]=66;o[1]=77;ov.setUint32(2,o.length,true);ov.setUint32(10,14+hs+pal,true);o.set(d,14);return o}
+async function loadImg(b,type){const u=URL.createObjectURL(new Blob([b],{type}));try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('圖片解碼失敗'));im.src=u});return im}finally{setTimeout(()=>URL.revokeObjectURL(u),3e3)}}
+async function toPng(b){const im=await loadImg(b,'image/bmp'),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0);
+const pb=await new Promise(r=>c.toBlob(r,'image/png'));return{bytes:new Uint8Array(await pb.arrayBuffer()),w:c.width,h:c.height}}
+function wmfDib(b){const v=new DataView(b.buffer,b.byteOffset,b.length);let o=v.getUint32(0,true)===0x9AC6CDD7?22:0,best=null;o+=v.getUint16(o+2,true)*2;
+while(o+6<=b.length){const sz=v.getUint32(o,true)*2,fn=v.getUint16(o+4,true);if(sz<6||fn===0)break;
+const off={0x0F43:28,0x0B41:26,0x0D33:24}[fn];if(off&&sz>off+12){const len=Math.min(sz,b.length-o)-off;if(!best||len>best.length)best=b.subarray(o+off,o+off+len)}o+=sz}return best}
+function wmfPlace(b,img){if(new DataView(b.buffer,b.byteOffset).getUint32(0,true)===0x9AC6CDD7)return b;
+const o=new Uint8Array(22+b.length),v=new DataView(o.buffer);v.setUint32(0,0x9AC6CDD7,true);v.setInt16(10,Math.min(img.gw||1440,32767),true);v.setInt16(12,Math.min(img.gh||1440,32767),true);v.setUint16(14,1440,true);
+let c=0;for(let i=0;i<20;i+=2)c^=v.getUint16(i,true);v.setUint16(20,c,true);o.set(b,22);return o}
+async function procImg(img,log){let b=img.bytes,k=img.kind;
+if(b[0]===0x89&&b[1]===0x50)k='png';else if(b[0]===0xff&&b[1]===0xd8)k='jpeg';else if(b[0]===66&&b[1]===77&&k!=='emf')k='bmp';
+try{if(k==='dib'){b=dib2bmp(b);k='bmp'}
+if(k==='bmp'){const r=await toPng(b);img.out=r.bytes;img.ext='png';img.pw=r.w;img.ph=r.h;img.conv=1}
+else if(k==='png'||k==='jpeg'){img.out=b;img.ext=k;try{const im=await loadImg(b,'image/'+k);img.pw=im.naturalWidth;img.ph=im.naturalHeight}catch{}}
+else if(k==='emf'){img.out=b;img.ext='emf';const v=new DataView(b.buffer,b.byteOffset);img.cxE=(v.getInt32(32,true)-v.getInt32(24,true))*360;img.cyE=(v.getInt32(36,true)-v.getInt32(28,true))*360}
+else if(k==='wmf'){const d=wmfDib(b);
+if(d){const r=await toPng(dib2bmp(d));img.out=r.bytes;img.ext='png';img.pw=r.w;img.ph=r.h;img.conv=1;log('WMF 內含點陣圖，已轉為 PNG')}
+else{img.out=wmfPlace(b,img);img.ext='wmf';log('WMF 無點陣圖，改以 WMF 向量格式嵌入')}}
+else throw new Error('不支援的圖片格式 '+k)}
+catch(e){img.failed=1;log('圖片略過：'+e.message)}
+let cx=0,cy=0;if(img.gw&&img.gh){cx=img.gw*635*img.sx/100;cy=img.gh*635*img.sy/100}else if(img.cxE){cx=img.cxE;cy=img.cyE}else if(img.pw){cx=img.pw*9525;cy=img.ph*9525}
+img.cx=Math.round(cx)||3000000;img.cy=Math.round(cy)||2000000}
+
+/* ---------- DOCX 產生 ---------- */
+const X=t=>String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function buildDocx(m){const pg=m.page,pw=pg.w||11906,ph=pg.h||16838,ml=pg.ml??1440,mr=pg.mr??1440,mt=pg.mt??1440,mb=pg.mb??1440,maxCx=Math.max(1,(pw-ml-mr))*635;
+const media=[],rels=[],exts=new Set();let nid=0;
+const imgXml=im=>{if(im.failed)return'<w:r><w:t>[圖片無法轉換]</w:t></w:r>';
+if(!im.rid){const n=media.length+1;im.rid='rIdImg'+n;media.push({n:`word/media/image${n}.${im.ext}`,d:im.out});exts.add(im.ext);rels.push(`<Relationship Id="${im.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${n}.${im.ext}"/>`)}
+let cx=im.cx,cy=im.cy;if(cx>maxCx){cy=Math.round(cy*maxCx/cx);cx=maxCx}const id=++nid;
+return`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Picture ${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="image${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${im.rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
+const rPr=r=>{let o='';if(r.font){const f=X(r.font);o+=`<w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${f}" w:cs="${f}"/>`}
+if(r.b)o+='<w:b/>';if(r.i)o+='<w:i/>';if(r.s)o+='<w:strike/>';if(r.color)o+=`<w:color w:val="${r.color}"/>`;if(r.sz)o+=`<w:sz w:val="${r.sz}"/>`;if(r.u)o+='<w:u w:val="single"/>';if(r.sup)o+=`<w:vertAlign w:val="${r.sup==1?'superscript':'subscript'}"/>`;return o?`<w:rPr>${o}</w:rPr>`:''};
+const run=r=>r.tab?'<w:r><w:tab/></w:r>':r.br?'<w:r><w:br/></w:r>':r.pb?'<w:r><w:br w:type="page"/></w:r>':r.img?imgXml(r.img):`<w:r>${rPr(r)}<w:t xml:space="preserve">${X(r.t)}</w:t></w:r>`;
+const para=p=>{const q=p.props||{};let o='';if(q.sb||q.sa)o+=`<w:spacing w:before="${q.sb}" w:after="${q.sa}"/>`;
+if(q.li||q.fi||q.ri)o+=`<w:ind w:left="${q.li}" w:right="${q.ri}" ${q.fi<0?`w:hanging="${-q.fi}"`:`w:firstLine="${q.fi}"`}/>`;
+if(q.align)o+=`<w:jc w:val="${q.align}"/>`;return`<w:p>${o?`<w:pPr>${o}</w:pPr>`:''}${p.runs.map(run).join('')}</w:p>`};
+const widths=x=>x.map((v,i)=>Math.max(300,v-(x[i-1]||0)));
+const tblXml=t=>{const bd=t.border?'<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('')+'</w:tblBorders>':'';
+const first=t.rows.reduce((a,r)=>r.cells.length>a.cells.length?r:a,t.rows[0]),gw=first.x.length?widths(first.x):first.cells.map(()=>2000);
+return`<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>${bd}</w:tblPr><w:tblGrid>${gw.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`+
+t.rows.map(r=>{const w=r.x.length?widths(r.x):[];return`<w:tr>${r.cells.map((c,j)=>`<w:tc><w:tcPr><w:tcW w:w="${w[j]||gw[j]||2000}" w:type="dxa"/></w:tcPr>${c.map(para).join('')}</w:tc>`).join('')}</w:tr>`}).join('')+'</w:tbl><w:p/>'};
+const bodyXml=(m.body.length?m.body:[{runs:[]}]).map(b=>b.rows?tblXml(b):para(b)).join('');
+const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${bodyXml}<w:sectPr><w:pgSz w:w="${pw}" w:h="${ph}"/><w:pgMar w:top="${mt}" w:right="${mr}" w:bottom="${mb}" w:left="${ml}" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+const MT={png:'image/png',jpeg:'image/jpeg',emf:'image/x-emf',wmf:'image/x-wmf'},H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',E=new TextEncoder();
+const ct=`${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${[...exts].map(e=>`<Default Extension="${e}" ContentType="${MT[e]}"/>`).join('')}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+const rr=`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+const dr=`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join('')}</Relationships>`;
+return zip([{n:'[Content_Types].xml',d:E.encode(ct)},{n:'_rels/.rels',d:E.encode(rr)},{n:'word/document.xml',d:E.encode(doc)},{n:'word/_rels/document.xml.rels',d:E.encode(dr)},...media])}
+
+async function convert(buf,cp,log){let s='';for(let i=0;i<buf.length;i+=8192)s+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));
+if(!/^\s*\{\\rtf/.test(s.slice(0,64)))throw new Error('不是有效的 RTF 檔案');
+const m=parseRtf(s,cp);let bmp=0;for(const im of m.images){await procImg(im,log);bmp+=im.conv||0}
+return{docx:await buildDocx(m),imgs:m.images.length,bmp}}
+</script></body></html>
