@@ -391,9 +391,12 @@
 
     @media (max-width: 640px) {
       .site-nav-inner { padding: 0.58rem 1rem; gap: 0.45rem 0.75rem; }
+      .nav-right { display: contents; }
+      .brand { order: 1; }
       .brand-name { font-size: 1rem; }
       .brand-sub { display: none; }
-      .nav-links { gap: 0.3rem 0.75rem; }
+      .theme-btn { order: 2; width: 30px; height: 30px; }
+      .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 0.25rem 0.45rem; }
       .nav-link { font-size: 0.82rem; gap: 0.25rem; }
       .nav-ic { width: 13px; height: 13px; }
       .shelf { min-height: 230px; padding: 44px 12px 0; gap: 14px 6px; }
@@ -409,8 +412,8 @@
   <header class="site-nav">
     <div class="site-nav-inner">
       <a class="brand" href="https://hsiulung.github.io/">
-        <span class="brand-name">森千琉 · 實用小工具</span>
-        <span class="brand-sub">LOCAL-FIRST WEB TOOLS</span>
+        <span class="brand-name">森千琉</span>
+        <span class="brand-sub">PERSONAL STUDIO</span>
       </a>
       <div class="nav-right">
         <nav class="nav-links" aria-label="主導覽列">
@@ -420,15 +423,15 @@
           </a>
           <a class="nav-link" href="https://hsiulung.github.io/shelf/">
             <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5A2.5 2.5 0 0 0 22 16.5Z"/></svg>
-            <span>作品書房</span>
-          </a>
-          <a class="nav-link" href="https://hsiulung.github.io/gallery/">
-            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg>
-            <span>美術館與音樂廳</span>
+            <span>小說創作</span>
           </a>
           <a class="nav-link" href="./" aria-current="page">
             <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>
-            <span>實用小工具</span>
+            <span>實用工具</span>
+          </a>
+          <a class="nav-link" href="https://hsiulung.github.io/#shop">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+            <span>數位商品</span>
           </a>
           <a class="nav-link" href="https://hsiulung.github.io/#about">
             <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
@@ -452,7 +455,7 @@
     <section class="masthead">
       <p class="kicker">UTILITIES · LOCAL-FIRST WEB TOOLS</p>
       <h1>實用網頁小工具集</h1>
-      <p class="lead-short">13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股投資試算與計時專注。無須安裝、資料不離本機；沿用作品書房書架操作方式，點擊工具書背可先看簡介，或於下方清單直接開啟。</p>
+      <p class="lead-short">13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股投資試算與計時專注。無須安裝、資料不離本機；沿用小說創作分館的書架操作方式，點擊工具書背可先看簡介，或於下方清單直接開啟。</p>
       <div class="fact-row">
         <span><strong>3</strong> 大分類</span>
         <span><strong>13</strong> 款單頁工具</span>
@@ -510,8 +513,8 @@
       <span>© 森千琉 All Rights Reserved · 所有工具均於瀏覽器本機端運行，不會將輸入內容上傳至外部伺服器</span>
       <span>
         <a href="https://hsiulung.github.io/">首頁</a> ·
-        <a href="https://hsiulung.github.io/shelf/">作品書房</a> ·
-        <a href="https://hsiulung.github.io/gallery/">美術館與音樂廳</a> ·
+        <a href="https://hsiulung.github.io/shelf/">小說創作</a> ·
+        <a href="https://hsiulung.github.io/#shop">數位商品</a> ·
         <a href="https://hsiulung.github.io/#about">關於我</a> ·
         <a href="https://github.com/hsiulung/hsiulung417.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a> ·
         <a href="./README.md">README</a>
