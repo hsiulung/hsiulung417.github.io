@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>實用網頁小工具集</title>
-  <meta name="description" content="13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股試算與專注計時。無須安裝、資料不離本機。">
+  <title>實用網頁小工具集｜森千琉</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2324201c'/><path d='M19 6a10 10 0 1 0 7 17 8 8 0 1 1-7-17z' fill='%23e8d8b0'/></svg>">
+  <meta name="description" content="13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股投資試算與計時專注。採用森千琉作品書房設計與互動介面。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('tools-theme');
+        var saved = localStorage.getItem('portal-theme') || localStorage.getItem('tools-theme');
         if (saved === 'dark' || saved === 'light') {
           document.documentElement.setAttribute('data-theme', saved);
         }
@@ -17,962 +21,919 @@
   </script>
   <style>
     :root {
-      --bg: #f7f5f0;
-      --surface: #ffffff;
-      --surface-hover: #fcfbf8;
-      --surface-subtle: #efeae0;
-      --border: #e7e2d8;
-      --border-strong: #d3cbbe;
-      --ink: #1c2127;
-      --ink-muted: #5a6270;
-      --ink-soft: #757d8a;
-      --accent: #1f6f6d;
-      --accent-soft: #e6f2f1;
-      --accent-ink: #165150;
-
-      --cat-writing-bg: #e7f3f2;
-      --cat-writing-ink: #165957;
-      --cat-finance-bg: #f6ede2;
-      --cat-finance-ink: #8a4b16;
-      --cat-timer-bg: #e8eef6;
-      --cat-timer-ink: #274f7d;
-
-      --tag-bg: #f2efe9;
-      --tag-ink: #4b525e;
-      --shadow-sm: 0 1px 2px rgba(28, 33, 39, 0.04);
-      --shadow-md: 0 10px 24px rgba(28, 33, 39, 0.08);
-      --radius-lg: 14px;
-      --radius-md: 10px;
+      --bg: #f6f2ea;
+      --surface: #fcfaf5;
+      --surface-alt: #ede7db;
+      --surface-hover: #f9f6ee;
+      --border: #ddd4c5;
+      --border-strong: #c4b7a3;
+      --ink: #24201c;
+      --ink-muted: #5c544b;
+      --ink-soft: #7f756a;
+      --accent: #7a3b33;
+      --accent-soft: #efe3df;
+      --paper-shadow: 0 2px 10px rgba(36, 32, 28, 0.05);
+      --book-shadow: 0 10px 24px rgba(36, 32, 28, 0.11);
+      --font-serif: "Noto Serif TC", "PMingLiU", "Songti TC", Georgia, serif;
       --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 4px;
+      --radius-md: 8px;
     }
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #13161a;
-        --surface: #1b1f25;
-        --surface-hover: #21262e;
-        --surface-subtle: #252b33;
-        --border: #2c333d;
-        --border-strong: #3d4654;
-        --ink: #eceff4;
-        --ink-muted: #a3adbc;
-        --ink-soft: #818b9a;
-        --accent: #45b3ae;
-        --accent-soft: #1a3535;
-        --accent-ink: #7ed9d5;
-
-        --cat-writing-bg: #183232;
-        --cat-writing-ink: #6ed1cd;
-        --cat-finance-bg: #352719;
-        --cat-finance-ink: #ebb075;
-        --cat-timer-bg: #1c2c3f;
-        --cat-timer-ink: #8ab8eb;
-
-        --tag-bg: #242a32;
-        --tag-ink: #b9c2cf;
-        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-        --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.36);
+        --bg: #161412;
+        --surface: #1f1c19;
+        --surface-alt: #27231f;
+        --surface-hover: #25211d;
+        --border: #332e28;
+        --border-strong: #4a4239;
+        --ink: #eae3d7;
+        --ink-muted: #b5ab9c;
+        --ink-soft: #8f8578;
+        --accent: #c98878;
+        --accent-soft: #312320;
+        --paper-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        --book-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
       }
     }
 
     :root[data-theme="dark"] {
-      --bg: #13161a;
-      --surface: #1b1f25;
-      --surface-hover: #21262e;
-      --surface-subtle: #252b33;
-      --border: #2c333d;
-      --border-strong: #3d4654;
-      --ink: #eceff4;
-      --ink-muted: #a3adbc;
-      --ink-soft: #818b9a;
-      --accent: #45b3ae;
-      --accent-soft: #1a3535;
-      --accent-ink: #7ed9d5;
-
-      --cat-writing-bg: #183232;
-      --cat-writing-ink: #6ed1cd;
-      --cat-finance-bg: #352719;
-      --cat-finance-ink: #ebb075;
-      --cat-timer-bg: #1c2c3f;
-      --cat-timer-ink: #8ab8eb;
-
-      --tag-bg: #242a32;
-      --tag-ink: #b9c2cf;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.36);
+      --bg: #161412;
+      --surface: #1f1c19;
+      --surface-alt: #27231f;
+      --surface-hover: #25211d;
+      --border: #332e28;
+      --border-strong: #4a4239;
+      --ink: #eae3d7;
+      --ink-muted: #b5ab9c;
+      --ink-soft: #8f8578;
+      --accent: #c98878;
+      --accent-soft: #312320;
+      --paper-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      --book-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: var(--font-sans);
       background-color: var(--bg);
       color: var(--ink);
-      line-height: 1.6;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.72;
       -webkit-font-smoothing: antialiased;
     }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .page-wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 2.25rem 1.5rem 4rem;
-    }
-
-    /* Header */
-    .site-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1.5rem;
-      padding-bottom: 1.75rem;
+    /* Fixed Editorial Navigation (與作品書房同步) */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       border-bottom: 1px solid var(--border);
-    }
-
-    .header-copy h1 {
-      margin: 0 0 0.5rem;
-      font-size: clamp(1.65rem, 2.8vw, 2.2rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-      color: var(--ink);
-    }
-
-    .header-copy p {
-      margin: 0;
-      max-width: 660px;
-      font-size: 0.975rem;
-      color: var(--ink-muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-      flex-shrink: 0;
-      padding-top: 0.25rem;
-    }
-
-    .icon-btn,
-    .repo-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      height: 38px;
-      padding: 0 0.875rem;
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--ink);
       background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+      background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 1px 8px rgba(36, 32, 28, 0.04);
     }
-
-    .icon-btn:hover,
-    .repo-link:hover {
-      border-color: var(--border-strong);
-      background-color: var(--surface-hover);
-      transform: translateY(-1px);
-    }
-
-    .icon-btn:focus-visible,
-    .repo-link:focus-visible,
-    .filter-btn:focus-visible,
-    .search-input:focus-visible,
-    .clear-search:focus-visible,
-    .reset-btn:focus-visible,
-    .card-link:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    /* Controls Bar */
-    .controls {
-      margin-top: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .controls-top {
+    .site-nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.78rem 1.5rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.875rem;
+      gap: 0.65rem 1rem;
     }
-
-    .search-box {
-      position: relative;
-      flex: 1 1 300px;
-      max-width: 460px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 0.875rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-soft);
-      pointer-events: none;
-      display: flex;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 44px;
-      padding: 0 4.25rem 0 2.6rem;
-      font-family: inherit;
-      font-size: 0.9375rem;
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.6rem;
       color: var(--ink);
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      text-decoration: none;
+      font-family: var(--font-serif);
     }
-
-    .search-input::placeholder {
-      color: var(--ink-soft);
+    .brand-name { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.08em; }
+    .brand-sub { font-family: var(--font-sans); font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.06em; }
+    .nav-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 1rem; }
+    .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34rem;
+      padding: 0.25rem 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s ease;
     }
-
-    .search-input:focus {
-      border-color: var(--accent);
-      outline: none;
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .kbd-hint {
+    .nav-ic { width: 15px; height: 15px; flex: 0 0 auto; opacity: 0.82; }
+    .nav-link:hover, .nav-link[aria-current="page"] { color: var(--ink); }
+    .nav-link:hover .nav-ic, .nav-link[aria-current="page"] .nav-ic { opacity: 1; color: var(--accent); }
+    .nav-link[aria-current="page"] { font-weight: 600; }
+    .nav-link[aria-current="page"]::after {
+      content: "";
       position: absolute;
-      right: 0.75rem;
-      top: 50%;
-      transform: translateY(-50%);
-      padding: 0.1rem 0.45rem;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--ink-soft);
-      background-color: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      pointer-events: none;
+      left: 0; right: 0; bottom: -2px;
+      height: 1.5px;
+      background-color: var(--accent);
     }
-
-    .clear-search {
-      position: absolute;
-      right: 0.55rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 28px;
-      height: 28px;
-      display: none;
+    .theme-btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      border: none;
-      border-radius: 6px;
-      background-color: var(--surface-subtle);
-      color: var(--ink-muted);
-      font-size: 1rem;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .clear-search:hover {
-      color: var(--ink);
-    }
-
-    .search-box.has-value .clear-search {
-      display: inline-flex;
-    }
-
-    .search-box.has-value .kbd-hint {
-      display: none;
-    }
-
-    .result-meta {
-      font-size: 0.875rem;
-      color: var(--ink-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .filter-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      height: 36px;
-      padding: 0 0.9rem;
+      width: 34px;
+      height: 34px;
+      padding: 0;
       font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
       color: var(--ink-muted);
-      background-color: var(--surface);
+      background-color: transparent;
       border: 1px solid var(--border);
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .theme-btn:hover { color: var(--accent); border-color: var(--border-strong); background-color: var(--surface-alt); }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; }
+
+    .page-back {
+      display: inline-flex; align-items: center; gap: .35rem;
+      height: 34px; padding: 0 .85rem; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--ink); font: 500 .85rem var(--font-sans); cursor: pointer;
+      text-decoration: none; transition: background .2s, transform .2s;
+    }
+    .page-back:hover { background: var(--surface-alt); transform: translateX(-2px); }
+    .crumbs { display: flex; align-items: center; gap: .6rem; margin: 1.25rem 0 0; color: var(--ink-soft); font-size: .85rem; flex-wrap: wrap; }
+    .crumbs a { color: var(--ink-muted); }
+
+    .masthead { padding: 2.25rem 0 1.75rem; border-bottom: 1px solid var(--border); }
+    .kicker {
+      margin: 0 0 0.55rem;
+      font-size: 0.74rem; font-weight: 600; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .masthead h1 {
+      margin: 0 0 0.6rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      font-weight: 700; line-height: 1.28; letter-spacing: 0.03em; color: var(--ink);
+    }
+    .lead-short { max-width: 64ch; color: var(--ink-muted); font-size: 1rem; margin: 0; }
+    .fact-row { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem; font-size: .9rem; color: var(--ink-muted); }
+    .fact-row strong { color: var(--ink); font-family: var(--font-serif); font-size: 1.15rem; margin-right: .2rem; }
+
+    .btn-primary, .btn-outline {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      height: 36px; padding: 0 1rem; border-radius: var(--radius-sm);
+      font-family: var(--font-sans); font-size: 0.86rem; font-weight: 500;
+      text-decoration: none; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--ink); color: var(--bg); border: 1px solid var(--ink); }
+    .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--border-strong); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-alt); }
+
+    /* Filters (書房篩選卡) */
+    .filters {
+      display: grid; gap: .65rem; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: .95rem 1.1rem; box-shadow: var(--paper-shadow); margin-top: 1.35rem;
+    }
+    .filter-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; }
+    .search-box { position: relative; flex: 1 1 260px; max-width: 440px; }
+    .search-ic { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; display: inline-flex; }
+    .search-input {
+      width: 100%; height: 38px; padding: 0 3.2rem 0 2.3rem;
+      font: .9rem var(--font-sans); color: var(--ink);
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    }
+    .search-input:focus { border-color: var(--accent); outline: none; }
+    .kbd-hint {
+      position: absolute; right: .6rem; top: 50%; transform: translateY(-50%);
+      padding: 1px 6px; font: .72rem var(--font-mono); color: var(--ink-soft);
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 4px; pointer-events: none;
+    }
+    .clear-search {
+      position: absolute; right: .45rem; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border: 0; border-radius: 4px;
+      background: var(--surface-alt); color: var(--ink-muted); cursor: pointer; display: none;
+      align-items: center; justify-content: center;
+    }
+    .search-box.has-value .clear-search { display: inline-flex; }
+    .search-box.has-value .kbd-hint { display: none; }
+
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+    .filter-row > span { width: 3.2em; font-size: .8rem; color: var(--ink-soft); }
+    .fbtn {
+      height: 28px; padding: 0 .75rem; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent; color: var(--ink-muted);
+      font: .82rem var(--font-sans); cursor: pointer; transition: all .15s;
+    }
+    .fbtn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .fbtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .filter-count { font-size: .82rem; color: var(--ink-soft); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+    /* 書架陳列 + 單欄清單元件 (與作品書房同步) */
+    .shelf-series { margin-top: 2.6rem; padding-top: 1.7rem; border-top: 1px solid var(--border); scroll-margin-top: 84px; }
+    .shelf-series:first-child { margin-top: 1.4rem; border-top: 0; padding-top: 0; }
+    .shelf-series[hidden] { display: none; }
+    .shelf-head { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; margin-bottom: .35rem; }
+    .shelf-head h2 { margin: 0; font-family: var(--font-serif); font-size: 1.4rem; }
+    .shelf-head .en { font-size: .74rem; letter-spacing: .1em; color: var(--ink-soft); text-transform: uppercase; }
+    .shelf-head .meta { font-size: .82rem; color: var(--ink-soft); }
+    .shelf-desc { margin: 0 0 .65rem; color: var(--ink-muted); font-size: .92rem; max-width: 74ch; }
+
+    .shelf {
+      position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-end; gap: 18px 8px;
+      padding: 52px 22px 0; min-height: 274px; overflow: visible;
+      background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,0) 30%), var(--surface-alt);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+    .shelf-plank {
+      height: 18px; border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      background: linear-gradient(180deg, #a07b55, #7d5b3c 60%, #634630);
+      box-shadow: 0 8px 14px rgba(36,32,28,.18);
+    }
+    :root[data-theme="dark"] .shelf-plank { background: linear-gradient(180deg, #5c4632, #3d2e21 60%, #2e2219); }
+
+    .book {
+      position: relative; flex: 0 0 auto; border: 0; padding: 0; background: none;
+      cursor: pointer; transform-origin: 50% 100%;
+      transition: transform .35s cubic-bezier(.2,.8,.25,1.1), opacity .3s, filter .3s;
+    }
+    .book:hover, .book:focus-visible { transform: translateY(-20px) scale(1.02) rotate(-1.5deg); z-index: 4; outline: none; }
+    .book.dim { opacity: .2; filter: grayscale(.8); }
+    .book.dim:hover { opacity: .7; transform: translateY(-8px); filter: none; }
+
+    .book-spine {
+      width: var(--w, 46px); height: var(--h, 218px); border-radius: 3px 3px 1px 1px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 24%, rgba(0,0,0,.1) 78%, rgba(0,0,0,.32)),
+        var(--c, #2c4c70);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 2px 3px 8px rgba(0,0,0,.22);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 10px 0 8px; color: #fcf8ef; position: relative;
+    }
+    .book-spine .sp-kind { font-size: .64rem; letter-spacing: .04em; opacity: .92; color: #fcf8ef; }
+    .book-spine .sp-title {
+      writing-mode: vertical-rl; text-orientation: mixed;
+      font-family: var(--font-serif); font-size: .82rem; font-weight: 600;
+      letter-spacing: .07em; line-height: 1.15; max-height: 68%; overflow: hidden;
+      color: #fcf8ef; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+    }
+    .book-spine .sp-foot { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
+    .book-spine .sp-band { width: 72%; height: 2px; background: rgba(255,255,255,.55); border-radius: 1px; }
+    .book-spine .sp-mark { font-size: .58rem; opacity: .95; letter-spacing: .04em; color: #fcf8ef; }
+    .book-tip {
+      position: absolute; left: 50%; bottom: calc(100% + 10px);
+      transform: translateX(-50%) translateY(4px); opacity: 0; visibility: hidden;
+      pointer-events: none; white-space: nowrap; background: var(--ink); color: var(--bg);
+      font-size: .75rem; padding: .25rem .55rem; border-radius: 4px;
+      transition: opacity .2s, transform .2s, visibility .2s; z-index: 6;
+    }
+    .book:hover .book-tip, .book:focus-visible .book-tip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+    /* 單欄清單元件 */
+    .shelf-list { display: flex; flex-direction: column; gap: 0; margin: .85rem 0 0; padding: 0; list-style: none; border-top: 1px dotted var(--border); }
+    .shelf-list li {
+      display: flex; align-items: center; gap: .5rem;
+      border-bottom: 1px dotted var(--border); transition: background .15s;
+    }
+    .shelf-list li:hover { background: var(--surface-hover); }
+    .shelf-list li.dim { opacity: .32; }
+    .shelf-list li[hidden] { display: none; }
+    .shelf-row-btn {
+      flex: 1 1 auto; min-width: 0; text-align: left;
+      display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center;
+      border: 0; background: none; padding: .56rem .4rem; cursor: pointer;
+      color: var(--ink-muted); font: .9rem var(--font-sans);
+    }
+    .shelf-row-btn:hover .list-title { color: var(--accent); }
+    .shelf-list .k {
+      font-size: .72rem; color: var(--ink-soft); min-width: 5.5em; flex: 0 0 auto;
+      padding: 2px 7px; border-radius: 4px; background: var(--surface-alt); text-align: center;
+    }
+    .shelf-list .list-title { font-weight: 600; color: var(--ink); }
+    .shelf-list .list-meta { display: inline-flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+    .shelf-list .w { margin-left: auto; font-size: .78rem; color: var(--ink-soft); font-family: var(--font-mono); flex: 0 0 auto; }
+    .list-open {
+      flex: 0 0 auto; height: 28px; padding: 0 .65rem; margin-right: .3rem;
+      font-size: .78rem; border-radius: var(--radius-sm);
     }
 
-    .filter-btn:hover {
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
+    .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 .5rem; border-radius: 999px; font-size: .73rem; border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink-muted); white-space: nowrap; }
+    .chip.genre { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
 
-    .filter-btn[aria-pressed="true"] {
-      color: #ffffff;
-      background-color: var(--accent);
-      border-color: var(--accent);
+    /* Empty state */
+    .empty-state {
+      margin-top: 2rem; padding: 2.5rem 1.5rem; text-align: center;
+      background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
     }
+    .empty-state[hidden] { display: none; }
 
-    .filter-count {
-      font-size: 0.78rem;
-      opacity: 0.85;
-      font-variant-numeric: tabular-nums;
-    }
+    /* Slide-over Detail Drawer */
+    .detail { position: fixed; inset: 0; z-index: 50; display: none; }
+    .detail.open { display: block; }
+    .detail-backdrop { position: absolute; inset: 0; background: rgba(20,16,12,.55); backdrop-filter: blur(3px); animation: fade .25s ease; }
+    .detail-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(720px, 100%); background: var(--bg); overflow-y: auto; box-shadow: -10px 0 40px rgba(0,0,0,.25); animation: slidein .35s cubic-bezier(.2,.8,.25,1); }
+    .detail-top { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .7rem 1.2rem; background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(6px); }
+    .detail-body { padding: 1.4rem 1.6rem 3rem; }
+    .detail-hero { display: grid; grid-template-columns: 110px 1fr; gap: 1.35rem; align-items: start; }
+    .detail-hero .cover .book-spine { width: 64px; height: 226px; margin: 0 auto; animation: lift .45s cubic-bezier(.2,.8,.25,1.2); }
+    .detail-hero .series-line { font-size: .82rem; color: var(--ink-soft); }
+    .detail-hero h2 { margin: .15rem 0 .4rem; font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.35; }
+    .detail-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .5rem; margin: 1rem 0; }
+    .detail-facts div { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .45rem .65rem; }
+    .detail-facts small { display: block; font-size: .7rem; color: var(--ink-soft); }
+    .detail-facts b { font-family: var(--font-serif); font-size: .95rem; word-break: break-word; }
+    .detail-text { font-size: .98rem; line-height: 1.85; color: var(--ink-muted); }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1.2rem 0 0; }
+    .detail-related { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
+    .detail-related h3 { margin: 0 0 .6rem; font-family: var(--font-serif); font-size: 1.05rem; }
+    .mini-shelf { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; align-content: flex-end; padding: 36px 12px 0; background: var(--surface-alt); border-radius: var(--radius-sm) var(--radius-sm) 0 0; min-height: 184px; }
+    .mini-shelf .book-spine { --h: 144px !important; padding: 6px 0 5px; }
+    .mini-shelf .book-spine .sp-kind { display: none; }
+    .mini-shelf .book-spine .sp-title { font-size: .7rem; max-height: 76%; }
+    .mini-shelf .book.current { transform: translateY(-10px); }
+    .mini-shelf + .shelf-plank { height: 10px; }
+    .detail-nav { display: flex; justify-content: space-between; gap: .5rem; margin-top: 1.4rem; }
 
-    /* Tools Grid */
-    main {
-      margin-top: 1.5rem;
-    }
+    @keyframes fade { from { opacity: 0; } }
+    @keyframes slidein { from { transform: translateX(40px); opacity: 0; } }
+    @keyframes lift { from { transform: translateY(20px) rotate(-3deg); opacity: 0; } }
 
-    .tool-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.125rem;
+    .back-to-top {
+      position: fixed; right: 20px; bottom: 22px; z-index: 40;
+      height: 40px; padding: 0 1rem; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--ink); color: var(--bg);
+      font: 600 .85rem var(--font-sans); cursor: pointer;
+      box-shadow: 0 6px 18px rgba(36,32,28,.24);
+      opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: opacity .22s ease, transform .22s ease, background .15s;
     }
+    .back-to-top.is-visible { opacity: .94; pointer-events: auto; transform: translateY(0); }
+    .back-to-top:hover { opacity: 1; background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    @media (max-width: 960px) {
-      .tool-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
+    .site-footer { margin-top: 3.5rem; padding: 1.75rem 0 2.5rem; border-top: 1px solid var(--border); font-size: .83rem; color: var(--ink-soft); }
+    .footer-inner { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1.5rem; }
 
     @media (max-width: 640px) {
-      .page-wrap {
-        padding: 1.5rem 1rem 3rem;
-      }
-
-      .site-header {
-        flex-direction: column;
-        gap: 1rem;
-      }
-
-      .tool-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .tool-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
-    }
-
-    .tool-card[hidden] {
-      display: none;
-    }
-
-    .tool-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--border-strong);
-      background-color: var(--surface-hover);
-    }
-
-    .card-link {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      padding: 1.25rem 1.25rem 1.125rem;
-      color: inherit;
-      text-decoration: none;
-      border-radius: var(--radius-lg);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .category-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.2rem 0.6rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border-radius: 999px;
-      letter-spacing: 0.01em;
-    }
-
-    .badge-writing {
-      background-color: var(--cat-writing-bg);
-      color: var(--cat-writing-ink);
-    }
-
-    .badge-finance {
-      background-color: var(--cat-finance-bg);
-      color: var(--cat-finance-ink);
-    }
-
-    .badge-timer {
-      background-color: var(--cat-timer-bg);
-      color: var(--cat-timer-ink);
-    }
-
-    .open-arrow {
-      font-size: 0.875rem;
-      color: var(--ink-soft);
-      transition: transform 0.15s ease, color 0.15s ease;
-    }
-
-    .tool-card:hover .open-arrow {
-      color: var(--accent);
-      transform: translate(2px, -2px);
-    }
-
-    .card-title {
-      margin: 0 0 0.45rem;
-      font-size: 1.075rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--ink);
-    }
-
-    .card-desc {
-      margin: 0 0 1rem;
-      font-size: 0.885rem;
-      color: var(--ink-muted);
-      line-height: 1.58;
-      flex-grow: 1;
-    }
-
-    .card-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .tag-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.375rem;
-    }
-
-    .tag {
-      padding: 0.15rem 0.5rem;
-      font-size: 0.75rem;
-      color: var(--tag-ink);
-      background-color: var(--tag-bg);
-      border-radius: 6px;
-    }
-
-    .file-name {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--ink-soft);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Empty State */
-    .empty-state {
-      margin-top: 2rem;
-      padding: 3rem 1.5rem;
-      text-align: center;
-      background-color: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-lg);
-    }
-
-    .empty-state[hidden] {
-      display: none;
-    }
-
-    .empty-state p {
-      margin: 0 0 1rem;
-      color: var(--ink-muted);
-      font-size: 0.975rem;
-    }
-
-    .reset-btn {
-      height: 38px;
-      padding: 0 1.125rem;
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #ffffff;
-      background-color: var(--accent);
-      border: none;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-    }
-
-    .reset-btn:hover {
-      opacity: 0.92;
-    }
-
-    /* Footer */
-    .site-footer {
-      margin-top: 3rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.825rem;
-      color: var(--ink-soft);
-    }
-
-    .site-footer a {
-      color: var(--ink-muted);
-      text-decoration: none;
-    }
-
-    .site-footer a:hover {
-      color: var(--accent);
-      text-decoration: underline;
+      .site-nav-inner { padding: 0.58rem 1rem; gap: 0.45rem 0.75rem; }
+      .brand-name { font-size: 1rem; }
+      .brand-sub { display: none; }
+      .nav-links { gap: 0.3rem 0.75rem; }
+      .nav-link { font-size: 0.82rem; gap: 0.25rem; }
+      .nav-ic { width: 13px; height: 13px; }
+      .shelf { min-height: 230px; padding: 44px 12px 0; gap: 14px 6px; }
+      .book-tip { display: none; }
+      .filter-row > span { width: 100%; }
+      .shelf-list .w { margin-left: 0; width: 100%; text-align: right; }
+      .detail-hero { grid-template-columns: 1fr; }
+      .back-to-top { right: 14px; bottom: 14px; height: 36px; padding: 0 .85rem; }
     }
   </style>
 </head>
 <body>
-  <div class="page-wrap">
-    <header class="site-header">
-      <div class="header-copy">
-        <h1>實用網頁小工具集</h1>
-        <p>13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股試算與專注計時。無須安裝、資料不離本機。</p>
+  <header class="site-nav">
+    <div class="site-nav-inner">
+      <a class="brand" href="https://hsiulung.github.io/">
+        <span class="brand-name">森千琉 · 實用小工具</span>
+        <span class="brand-sub">LOCAL-FIRST WEB TOOLS</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="主導覽列">
+          <a class="nav-link" href="https://hsiulung.github.io/">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            <span>首頁</span>
+          </a>
+          <a class="nav-link" href="https://hsiulung.github.io/shelf/">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5A2.5 2.5 0 0 0 22 16.5Z"/></svg>
+            <span>作品書房</span>
+          </a>
+          <a class="nav-link" href="https://hsiulung.github.io/gallery/">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg>
+            <span>美術館與音樂廳</span>
+          </a>
+          <a class="nav-link" href="./" aria-current="page">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>
+            <span>實用小工具</span>
+          </a>
+          <a class="nav-link" href="https://hsiulung.github.io/#about">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+            <span>關於我</span>
+          </a>
+        </nav>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="切換夜間墨色" title="切換夜間墨色"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
       </div>
-      <div class="header-actions">
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="切換深淺色主題">
-          <span id="theme-icon" aria-hidden="true">◐</span>
-          <span id="theme-label">主題</span>
-        </button>
-        <a class="repo-link" href="https://github.com/hsiulung/hsiulung417.github.io" target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>
-      </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="controls" aria-label="搜尋與分類篩選">
-      <div class="controls-top">
-        <div class="search-box" id="search-box">
-          <span class="search-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          </span>
-          <input id="search-input" class="search-input" type="search" placeholder="搜尋工具名稱、功能或標籤…" autocomplete="off" aria-label="搜尋工具">
-          <span class="kbd-hint" aria-hidden="true">/</span>
-          <button id="clear-search" class="clear-search" type="button" aria-label="清除搜尋">×</button>
-        </div>
-        <div id="result-count" class="result-meta" aria-live="polite">顯示 13 / 13 個工具</div>
-      </div>
+  <div class="container">
+    <nav class="crumbs" aria-label="頁面位置與返回">
+      <a id="tools-back-btn" class="page-back" href="https://hsiulung.github.io/">← 回上一頁</a>
+      <span>/</span>
+      <a href="https://hsiulung.github.io/">首頁</a>
+      <span>/</span>
+      <span>實用網頁小工具集</span>
+    </nav>
 
-      <div class="filter-row" role="group" aria-label="工具分類篩選">
-        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
-          <span>全部</span><span class="filter-count">(13)</span>
-        </button>
-        <button class="filter-btn" type="button" data-filter="writing" aria-pressed="false">
-          <span>創作文書</span><span class="filter-count">(7)</span>
-        </button>
-        <button class="filter-btn" type="button" data-filter="finance" aria-pressed="false">
-          <span>台股投資試算</span><span class="filter-count">(4)</span>
-        </button>
-        <button class="filter-btn" type="button" data-filter="timer" aria-pressed="false">
-          <span>計時與專注</span><span class="filter-count">(2)</span>
-        </button>
+    <section class="masthead">
+      <p class="kicker">UTILITIES · LOCAL-FIRST WEB TOOLS</p>
+      <h1>實用網頁小工具集</h1>
+      <p class="lead-short">13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股投資試算與計時專注。無須安裝、資料不離本機；沿用作品書房書架操作方式，點擊工具書背可先看簡介，或於下方清單直接開啟。</p>
+      <div class="fact-row">
+        <span><strong>3</strong> 大分類</span>
+        <span><strong>13</strong> 款單頁工具</span>
+        <span>本機執行不上傳</span>
       </div>
     </section>
 
-    <main>
-      <div class="tool-grid" id="tool-grid">
-        <!-- 創作文書 (7) -->
-        <article class="tool-card" data-category="writing" data-keywords="極簡小說排版工具 V1.0 小說排版工具_V1.0.html 創作文書 小說 排版 文字處理 標點全形 簡轉繁 空一列 空兩格">
-          <a class="card-link" href="./小說排版工具_V1.0.html">
-            <div class="card-top">
-              <span class="category-badge badge-writing">創作文書</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">極簡小說排版工具 V1.0</h2>
-            <p class="card-desc">標點全形轉換、簡轉繁、段落空行與首行縮排格式化，一鍵套用並複製。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">小說</span>
-                <span class="tag">排版</span>
-                <span class="tag">文字處理</span>
-              </div>
-              <span class="file-name">小說排版工具_V1.0.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="writing" data-keywords="小說章節分析工具 v5.3 小說章節分析工具.html 創作文書 小說 字數統計 圖表 md txt docx 資料夾 csv">
-          <a class="card-link" href="./小說章節分析工具.html">
-            <div class="card-top">
-              <span class="category-badge badge-writing">創作文書</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">小說章節分析工具 v5.3</h2>
-            <p class="card-desc">拖曳整個資料夾自動掃描子目錄（.md / .txt / .docx），統計字數、偵測章節異常、繪製趨勢圖與匯出 CSV。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">小說</span>
-                <span class="tag">字數統計</span>
-                <span class="tag">圖表</span>
-              </div>
-              <span class="file-name">小說章節分析工具.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="writing" data-keywords="文稿合併與統計助手 v6.0 MD合併分析助手.html 創作文書 Markdown 合併 文書 Big5 亂碼 YAML 目錄 docx txt">
-          <a class="card-link" href="./MD合併分析助手.html">
-            <div class="card-top">
-              <span class="category-badge badge-writing">創作文書</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">文稿合併與統計助手 v6.0</h2>
-            <p class="card-desc">批次合併 Markdown、TXT、DOCX 文稿，支援 Big5 亂碼自動修正、YAML 解析、精確字數統計與目錄生成。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">Markdown</span>
-                <span class="tag">合併</span>
-                <span class="tag">文書</span>
-              </div>
-              <span class="file-name">MD合併分析助手.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="writing" data-keywords="小說世界觀展示 novel-world-1769762590907.html 創作文書 小說 世界觀 角色設定 作品集 地圖 時間軸 JSON">
-          <a class="card-link" href="./novel-world-1769762590907.html">
-            <div class="card-top">
-              <span class="category-badge badge-writing">創作文書</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">小說世界觀展示</h2>
-            <p class="card-desc">整合作品集、世界觀、地圖、時間軸與角色介紹的單頁展示編輯器，支援 JSON 匯出入與獨立網頁匯出。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">小說</span>
-                <span class="tag">世界觀</span>
-                <span class="tag">角色設定</span>
-              </div>
-              <span class="file-name">novel-world-1769762590907.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="writing" data-keywords="Penana 章節資料 CSV 轉換工具 penana_chapter_csv_tool_v2.html 創作文書 Penana CSV 數據轉換 閱讀 喜歡">
-          <a class="card-link" href="./penana_chapter_csv_tool_v2.html">
-            <div class="card-top">
-              <span class="category-badge badge-writing">創作文書</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">Penana 章節資料 CSV 轉換工具</h2>
-            <p class="card-desc">解析從 Penana 複製的章節列表文字，自動輸出標準 CSV 並統計總閱讀與喜歡數。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">Penana</span>
-                <span class="tag">CSV</span>
-                <span class="tag">數據轉換</span>
-              </div>
-              <span class="file-name">penana_chapter_csv_tool_v2.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="writing" data-keywords="RTF DOCX 批次轉檔 rtf2docx.html 創作文書 轉檔 RTF DOCX ZIP BMP PNG Big5">
-          <a class="card-link" href="./rtf2docx.html">
-            <div class="card-top">
-              <span class="category-badge badge-writing">創作文書</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">RTF → DOCX 批次轉檔</h2>
-            <p class="card-desc">純瀏覽器本機將 .rtf 批次轉成 .docx 並打包 ZIP，支援多語系編碼與內嵌 BMP 圖片自動轉 PNG。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">轉檔</span>
-                <span class="tag">RTF</span>
-                <span class="tag">DOCX</span>
-              </div>
-              <span class="file-name">rtf2docx.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="writing" data-keywords="A4 圖片拼貼列印工具 A4圖片列印工具.html 創作文書 A4 列印 圖片排版 拼貼 對摺 旋轉">
-          <a class="card-link" href="./A4圖片列印工具.html">
-            <div class="card-top">
-              <span class="category-badge badge-writing">創作文書</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">A4 圖片拼貼列印工具</h2>
-            <p class="card-desc">支援拖曳、多選與貼上圖片，提供緊湊拼貼、固定格數、對摺版與自動旋轉節省留白，直接 A4 列印。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">A4</span>
-                <span class="tag">列印</span>
-                <span class="tag">圖片排版</span>
-              </div>
-              <span class="file-name">A4圖片列印工具.html</span>
-            </div>
-          </a>
-        </article>
-
-        <!-- 台股投資試算 (4) -->
-        <article class="tool-card" data-category="finance" data-keywords="台股降成本戰略工具 v4.1 台股降成本工具.html 台股投資試算 台股 降成本 損益試算 均價 除權息 手續費">
-          <a class="card-link" href="./台股降成本工具.html">
-            <div class="card-top">
-              <span class="category-badge badge-finance">台股投資試算</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">台股降成本戰略工具 v4.1</h2>
-            <p class="card-desc">持股管理、分批賣出損益（每筆可設獨立買入成本）、均價降幅模擬、手續費與除權息試算及操作記錄。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">台股</span>
-                <span class="tag">降成本</span>
-                <span class="tag">損益試算</span>
-              </div>
-              <span class="file-name">台股降成本工具.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="finance" data-keywords="台股交易戰略工具 v2.0 StockTrade.html 台股投資試算 台股 交易試算 CSV 降成本 指認賣出 手續費 除權息">
-          <a class="card-link" href="./StockTrade.html">
-            <div class="card-top">
-              <span class="category-badge badge-finance">台股投資試算</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">台股交易戰略工具 v2.0</h2>
-            <p class="card-desc">降成本策略單機試算工具，支援總持股快速初始化、虛擬拆分指認賣出、手續費與除權息計算及 CSV 匯出。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">台股</span>
-                <span class="tag">交易試算</span>
-                <span class="tag">CSV</span>
-              </div>
-              <span class="file-name">StockTrade.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="finance" data-keywords="台股回檔加碼計算機 台股回檔加碼計算機.html 台股投資試算 台股 加碼策略 資金配置 回檔 現金 JSON">
-          <a class="card-link" href="./台股回檔加碼計算機.html">
-            <div class="card-top">
-              <span class="category-badge badge-finance">台股投資試算</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">台股回檔加碼計算機</h2>
-            <p class="card-desc">依加權指數從高點回落幅度規劃分批現金投入階梯與保留現金安全下限，支援 JSON 設定匯出入。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">台股</span>
-                <span class="tag">加碼策略</span>
-                <span class="tag">資金配置</span>
-              </div>
-              <span class="file-name">台股回檔加碼計算機.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="finance" data-keywords="除息月曆（範例） 除息月曆（範例）.html 台股投資試算 除息 月曆 配息管理 行事曆 持股 圖片匯出">
-          <a class="card-link" href="./除息月曆（範例）.html">
-            <div class="card-top">
-              <span class="category-badge badge-finance">台股投資試算</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">除息月曆（範例）</h2>
-            <p class="card-desc">以除息日整理全年 1–12 月配息行事曆，支援國內外持股管理、瀏覽器自動儲存、設定檔備份與匯出橫向圖片。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">除息</span>
-                <span class="tag">月曆</span>
-                <span class="tag">配息管理</span>
-              </div>
-              <span class="file-name">除息月曆（範例）.html</span>
-            </div>
-          </a>
-        </article>
-
-        <!-- 計時與專注 (2) -->
-        <article class="tool-card" data-category="timer" data-keywords="Zen Timer 極簡倒數計時器 count-down.html 計時與專注 倒數計時 專注 極簡 Web Worker 鬧鈴 指定時間 倒數時長 暫停 延長 貪睡 備註 進度條">
-          <a class="card-link" href="./count-down.html">
-            <div class="card-top">
-              <span class="category-badge badge-timer">計時與專注</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">Zen Timer 極簡倒數計時器</h2>
-            <p class="card-desc">支援「指定時間」與「倒數時長」雙模式，內建進度條、暫停／繼續、快速延長（+1／+5 分）、貪睡與備註標籤，採用 Web Worker 避免背景降頻。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">倒數計時</span>
-                <span class="tag">雙模式</span>
-                <span class="tag">極簡</span>
-              </div>
-              <span class="file-name">count-down.html</span>
-            </div>
-          </a>
-        </article>
-
-        <article class="tool-card" data-category="timer" data-keywords="Tomodoro 番茄鐘 tomodoro/ 計時與專注 番茄鐘 專注 子母畫面 PiP 白噪音 任務統計 主題 離線">
-          <a class="card-link" href="./tomodoro/">
-            <div class="card-top">
-              <span class="category-badge badge-timer">計時與專注</span>
-              <span class="open-arrow" aria-hidden="true">↗</span>
-            </div>
-            <h2 class="card-title">Tomodoro 番茄鐘</h2>
-            <p class="card-desc">複製並中文化自 GitHub 開源專案 Tomodoro（MIT），支援子母畫面（PiP）、Web Audio 白噪音與提示音、任務與統計圖表、多款主題與離線使用。</p>
-            <div class="card-footer">
-              <div class="tag-list">
-                <span class="tag">番茄鐘</span>
-                <span class="tag">子母畫面</span>
-                <span class="tag">白噪音</span>
-                <span class="tag">任務統計</span>
-              </div>
-              <span class="file-name">tomodoro/</span>
-            </div>
-          </a>
-        </article>
+    <div class="filters" aria-label="工具搜尋與分類篩選">
+      <div class="filter-top">
+        <div class="search-box" id="search-box">
+          <span class="search-ic" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input id="search-input" class="search-input" type="search" placeholder="搜尋工具名稱、功能、副檔名或標籤…" autocomplete="off" aria-label="搜尋工具">
+          <span class="kbd-hint" aria-hidden="true">/</span>
+          <button id="clear-search" class="clear-search" type="button" aria-label="清除搜尋">×</button>
+        </div>
+        <span id="result-count" class="filter-count">顯示 13 / 13 款工具</span>
       </div>
-
-      <div id="empty-state" class="empty-state" hidden>
-        <p>找不到符合條件的工具，請試試其他關鍵字或重設篩選條件。</p>
-        <button id="reset-filters" class="reset-btn" type="button">重設搜尋與篩選</button>
+      <div class="filter-row" role="group" aria-label="工具分類篩選">
+        <span>分類</span>
+        <button class="fbtn" type="button" data-filter="all" aria-pressed="true">全部 (13)</button>
+        <button class="fbtn" type="button" data-filter="writing" aria-pressed="false">創作文書 (7)</button>
+        <button class="fbtn" type="button" data-filter="finance" aria-pressed="false">台股投資試算 (4)</button>
+        <button class="fbtn" type="button" data-filter="timer" aria-pressed="false">計時與專注 (2)</button>
+        <button class="fbtn" type="button" data-reset>清除條件</button>
       </div>
-    </main>
+    </div>
 
-    <footer class="site-footer">
-      <span>所有工具均於瀏覽器本機端運行，不會將輸入內容上傳至外部伺服器。</span>
-      <span>按 <kbd>/</kbd> 快速搜尋 · <a href="./README.md">README</a></span>
-    </footer>
+    <main id="tool-shelves" aria-label="實用小工具書架"></main>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <p style="margin:0 0 .85rem;color:var(--ink-muted);">找不到符合條件的工具，請試試其他關鍵字或重設分類條件。</p>
+      <button id="reset-empty" class="btn-primary" type="button">重設搜尋與篩選</button>
+    </div>
   </div>
+
+  <!-- Tool Detail Slide-over Drawer (與作品書房同步) -->
+  <div id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="detail-backdrop" data-close-shelf></div>
+    <div class="detail-panel">
+      <div class="detail-top">
+        <button class="page-back" type="button" data-close-back>← 回上一頁</button>
+        <strong id="detail-title" style="font-family:var(--font-serif);font-size:1rem;color:var(--ink);"></strong>
+        <button class="btn-outline" type="button" data-close-shelf style="height:32px;font-size:.8rem;">回工具架 ✕</button>
+      </div>
+      <div id="detail-body" class="detail-body"></div>
+    </div>
+  </div>
+
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="回到頁面頂端">↑ 頂端</button>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 森千琉 All Rights Reserved · 所有工具均於瀏覽器本機端運行，不會將輸入內容上傳至外部伺服器</span>
+      <span>
+        <a href="https://hsiulung.github.io/">首頁</a> ·
+        <a href="https://hsiulung.github.io/shelf/">作品書房</a> ·
+        <a href="https://hsiulung.github.io/gallery/">美術館與音樂廳</a> ·
+        <a href="https://hsiulung.github.io/#about">關於我</a> ·
+        <a href="https://github.com/hsiulung/hsiulung417.github.io" target="_blank" rel="noopener noreferrer">GitHub ↗</a> ·
+        <a href="./README.md">README</a>
+      </span>
+    </div>
+  </footer>
 
   <script>
     (function () {
-      var searchInput = document.getElementById('search-input');
-      var searchBox = document.getElementById('search-box');
-      var clearBtn = document.getElementById('clear-search');
-      var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
-      var cards = Array.prototype.slice.call(document.querySelectorAll('.tool-card'));
-      var resultCount = document.getElementById('result-count');
-      var emptyState = document.getElementById('empty-state');
-      var resetBtn = document.getElementById('reset-filters');
-      var themeToggle = document.getElementById('theme-toggle');
-      var themeIcon = document.getElementById('theme-icon');
-      var themeLabel = document.getElementById('theme-label');
+      var CATEGORIES = [
+        {
+          id: 'writing',
+          title: '創作文書',
+          en: 'WRITING & PUBLISHING UTILITIES',
+          color: '#2c4c70',
+          desc: '面向小說創作者與編輯的單頁工具：全形排版、資料夾批次字數分析、多格式合併、Penana CSV 與世界觀設定編輯。'
+        },
+        {
+          id: 'finance',
+          title: '台股投資試算',
+          en: 'TW STOCK CALCULATORS',
+          color: '#7a3b33',
+          desc: '降成本試算、虛擬拆分指認賣出、大盤回檔分批加碼配置與全年除息行事曆，設定僅存於本機瀏覽器。'
+        },
+        {
+          id: 'timer',
+          title: '計時與專注',
+          en: 'FOCUS & TIMERS',
+          color: '#2f5d5a',
+          desc: '寫稿與日常工作計時器，包含背景不降頻的雙模式 Web Worker 倒數器，以及支援子母畫面與白噪音的 Tomodoro 番茄鐘。'
+        }
+      ];
 
-      var activeFilter = 'all';
-      var totalCount = cards.length;
+      var TOOLS = [
+        {
+          id: 'format',
+          category: 'writing',
+          title: '極簡小說排版工具 V1.0',
+          shortTitle: '極簡小說排版',
+          kind: '排版',
+          file: '小說排版工具_V1.0.html',
+          href: './小說排版工具_V1.0.html',
+          tags: ['小說', '排版', '文字處理'],
+          keywords: '標點全形 簡轉繁 空一列 空兩格',
+          desc: '標點全形轉換、簡轉繁、段落空行與首行縮排格式化，一鍵套用並複製。'
+        },
+        {
+          id: 'analyzer',
+          category: 'writing',
+          title: '小說章節分析工具 v5.3',
+          shortTitle: '章節字數分析',
+          kind: '統計',
+          file: '小說章節分析工具.html',
+          href: './小說章節分析工具.html',
+          tags: ['小說', '字數統計', '圖表'],
+          keywords: 'md txt docx 資料夾 csv',
+          desc: '拖曳整個資料夾自動掃描子目錄（.md / .txt / .docx），統計字數、偵測章節異常、繪製趨勢圖與匯出 CSV。'
+        },
+        {
+          id: 'mdmerge',
+          category: 'writing',
+          title: '文稿合併與統計助手 v6.0',
+          shortTitle: '文稿合併統計',
+          kind: '合併',
+          file: 'MD合併分析助手.html',
+          href: './MD合併分析助手.html',
+          tags: ['Markdown', '合併', '文書'],
+          keywords: 'Big5 亂碼 YAML 目錄 docx txt',
+          desc: '批次合併 Markdown、TXT、DOCX 文稿，支援 Big5 亂碼自動修正、YAML 解析、精確字數統計與目錄生成。'
+        },
+        {
+          id: 'world-editor',
+          category: 'writing',
+          title: '小說世界觀展示',
+          shortTitle: '世界觀展示器',
+          kind: '企劃',
+          file: 'novel-world-1769762590907.html',
+          href: './novel-world-1769762590907.html',
+          tags: ['小說', '世界觀', '角色設定'],
+          keywords: '作品集 地圖 時間軸 JSON',
+          desc: '整合作品集、世界觀、地圖、時間軸與角色介紹的單頁展示編輯器，支援 JSON 匯出入與獨立網頁匯出。'
+        },
+        {
+          id: 'penana-csv',
+          category: 'writing',
+          title: 'Penana 章節資料 CSV 轉換工具',
+          shortTitle: 'Penana CSV轉換',
+          kind: '數據',
+          file: 'penana_chapter_csv_tool_v2.html',
+          href: './penana_chapter_csv_tool_v2.html',
+          tags: ['Penana', 'CSV', '數據轉換'],
+          keywords: '閱讀 喜歡',
+          desc: '解析從 Penana 複製的章節列表文字，自動輸出標準 CSV 並統計總閱讀與喜歡數。'
+        },
+        {
+          id: 'rtf2docx',
+          category: 'writing',
+          title: 'RTF → DOCX 批次轉檔',
+          shortTitle: 'RTF轉DOCX批次',
+          kind: '轉檔',
+          file: 'rtf2docx.html',
+          href: './rtf2docx.html',
+          tags: ['轉檔', 'RTF', 'DOCX'],
+          keywords: 'ZIP BMP PNG Big5',
+          desc: '純瀏覽器本機將 .rtf 批次轉成 .docx 並打包 ZIP，支援多語系編碼與內嵌 BMP 圖片自動轉 PNG。'
+        },
+        {
+          id: 'a4print',
+          category: 'writing',
+          title: 'A4 圖片拼貼列印工具',
+          shortTitle: 'A4圖片拼貼列印',
+          kind: '列印',
+          file: 'A4圖片列印工具.html',
+          href: './A4圖片列印工具.html',
+          tags: ['A4', '列印', '圖片排版'],
+          keywords: '拼貼 對摺 旋轉',
+          desc: '支援拖曳、多選與貼上圖片，提供緊湊拼貼、固定格數、對摺版與自動旋轉節省留白，直接 A4 列印。'
+        },
+        {
+          id: 'stock-cost',
+          category: 'finance',
+          title: '台股降成本戰略工具 v4.1',
+          shortTitle: '降成本戰略 v4.1',
+          kind: '降成本',
+          file: '台股降成本工具.html',
+          href: './台股降成本工具.html',
+          tags: ['台股', '降成本', '損益試算'],
+          keywords: '均價 除權息 手續費',
+          desc: '持股管理、分批賣出損益（每筆可設獨立買入成本）、均價降幅模擬、手續費與除權息試算及操作記錄。'
+        },
+        {
+          id: 'stock-trade',
+          category: 'finance',
+          title: '台股交易戰略工具 v2.0',
+          shortTitle: '台股交易戰略 v2',
+          kind: '交易',
+          file: 'StockTrade.html',
+          href: './StockTrade.html',
+          tags: ['台股', '交易試算', 'CSV'],
+          keywords: '降成本 指認賣出 手續費 除權息',
+          desc: '降成本策略單機試算工具，支援總持股快速初始化、虛擬拆分指認賣出、手續費與除權息計算及 CSV 匯出。'
+        },
+        {
+          id: 'pullback',
+          category: 'finance',
+          title: '台股回檔加碼計算機',
+          shortTitle: '回檔加碼計算機',
+          kind: '配置',
+          file: '台股回檔加碼計算機.html',
+          href: './台股回檔加碼計算機.html',
+          tags: ['台股', '加碼策略', '資金配置'],
+          keywords: '回檔 現金 JSON',
+          desc: '依加權指數從高點回落幅度規劃分批現金投入階梯與保留現金安全下限，支援 JSON 設定匯出入。'
+        },
+        {
+          id: 'dividend-cal',
+          category: 'finance',
+          title: '除息月曆（範例）',
+          shortTitle: '除息月曆範例',
+          kind: '配息',
+          file: '除息月曆（範例）.html',
+          href: './除息月曆（範例）.html',
+          tags: ['除息', '月曆', '配息管理'],
+          keywords: '行事曆 持股 圖片匯出',
+          desc: '以除息日整理全年 1–12 月配息行事曆，支援國內外持股管理、瀏覽器自動儲存、設定檔備份與匯出橫向圖片。'
+        },
+        {
+          id: 'zen-timer',
+          category: 'timer',
+          title: 'Zen Timer 極簡倒數計時器',
+          shortTitle: 'Zen 極簡倒數',
+          kind: '計時',
+          file: 'count-down.html',
+          href: './count-down.html',
+          tags: ['倒數計時', '雙模式', '極簡'],
+          keywords: 'Web Worker 鬧鈴 指定時間 倒數時長 暫停 延長 貪睡 備註 進度條',
+          desc: '支援「指定時間」與「倒數時長」雙模式，內建進度條、暫停／繼續、快速延長（+1／+5 分）、貪睡與備註標籤，採用 Web Worker 避免背景降頻。'
+        },
+        {
+          id: 'tomodoro',
+          category: 'timer',
+          title: 'Tomodoro 番茄鐘',
+          shortTitle: 'Tomodoro 番茄鐘',
+          kind: '專注',
+          file: 'tomodoro/',
+          href: './tomodoro/',
+          tags: ['番茄鐘', '子母畫面', '白噪音', '任務統計'],
+          keywords: '子母畫面 PiP 白噪音 任務統計 主題 離線',
+          desc: '複製並中文化自 GitHub 開源專案 Tomodoro（MIT），支援子母畫面（PiP）、Web Audio 白噪音與提示音、任務與統計圖表、多款主題與離線使用。'
+        }
+      ];
 
-      function getCurrentTheme() {
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      /* Theme toggle: monochrome Sun / Moon icon */
+      var SUN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+      var MOON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      var themeBtn = document.getElementById('theme-toggle');
+
+      function getTheme() {
         var attr = document.documentElement.getAttribute('data-theme');
         if (attr === 'dark' || attr === 'light') return attr;
         return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
+      function syncTheme() {
+        var mode = getTheme();
+        var label = mode === 'dark' ? '切換日間紙本' : '切換夜間墨色';
+        themeBtn.innerHTML = mode === 'dark' ? SUN_SVG : MOON_SVG;
+        themeBtn.setAttribute('aria-label', label);
+        themeBtn.setAttribute('title', label);
+        themeBtn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+      }
+      themeBtn.addEventListener('click', function () {
+        var next = getTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('portal-theme', next);
+          localStorage.setItem('tools-theme', next);
+        } catch (e) {}
+        syncTheme();
+      });
+      syncTheme();
 
-      function syncThemeButton() {
-        var mode = getCurrentTheme();
-        themeIcon.textContent = mode === 'dark' ? '☀' : '☾';
-        themeLabel.textContent = mode === 'dark' ? '淺色' : '深色';
+      /* Render bookshelves */
+      var byId = {};
+      var catById = {};
+      CATEGORIES.forEach(function (c) { catById[c.id] = c; });
+      TOOLS.forEach(function (t, i) { t.idx = i; byId[t.id] = t; });
+
+      function spineHtml(t, extraClass) {
+        var cat = catById[t.category];
+        var h = 208 + ((t.idx * 7) % 4) * 10;
+        var w = 44 + ((t.idx * 3) % 3) * 4;
+        return '<button class="book book-spine ' + (extraClass || '') + '" type="button" data-tool="' + esc(t.id) + '" ' +
+          'style="--c:' + esc(cat.color) + ';--w:' + w + 'px;--h:' + h + 'px" ' +
+          'aria-label="' + esc(t.title + '（' + cat.title + '）') + '">' +
+          '<span class="sp-kind">' + esc(t.kind) + '</span>' +
+          '<span class="sp-title">' + esc(t.shortTitle) + '</span>' +
+          '<span class="sp-foot"><span class="sp-band"></span><span class="sp-mark">' + esc(cat.id === 'writing' ? '文書' : (cat.id === 'finance' ? '台股' : '計時')) + '</span></span>' +
+          '<span class="book-tip">' + esc(t.title) + '</span>' +
+          '</button>';
       }
 
-      themeToggle.addEventListener('click', function () {
-        var next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('tools-theme', next); } catch (e) {}
-        syncThemeButton();
-      });
+      var shelvesHost = document.getElementById('tool-shelves');
+      shelvesHost.innerHTML = CATEGORIES.map(function (c) {
+        var list = TOOLS.filter(function (t) { return t.category === c.id; });
+        return '<section class="shelf-series" id="c-' + esc(c.id) + '" data-cat="' + esc(c.id) + '">' +
+          '<div class="shelf-head"><h2>' + esc(c.title) + '</h2><span class="en">' + esc(c.en) + '</span>' +
+          '<span class="meta">' + list.length + ' 款單頁工具</span></div>' +
+          '<p class="shelf-desc">' + esc(c.desc) + '</p>' +
+          '<div class="shelf">' + list.map(function (t) { return spineHtml(t); }).join('') + '</div>' +
+          '<div class="shelf-plank"></div>' +
+          '<ul class="shelf-list">' + list.map(function (t) {
+            return '<li data-li="' + esc(t.id) + '">' +
+              '<button class="shelf-row-btn" type="button" data-tool="' + esc(t.id) + '">' +
+                '<span class="k">' + esc(c.title) + '</span>' +
+                '<span class="list-title">' + esc(t.title) + '</span>' +
+                '<span class="list-meta">' + t.tags.map(function (tg) { return '<span class="chip">' + esc(tg) + '</span>'; }).join('') + '</span>' +
+                '<span class="w">' + esc(t.file) + '</span>' +
+              '</button>' +
+              '<a class="btn-outline list-open" href="' + esc(t.href) + '">開啟 ↗</a>' +
+            '</li>';
+          }).join('') + '</ul>' +
+        '</section>';
+      }).join('');
 
-      syncThemeButton();
+      /* Search & category filters */
+      var searchInput = document.getElementById('search-input');
+      var searchBox = document.getElementById('search-box');
+      var clearBtn = document.getElementById('clear-search');
+      var resultCount = document.getElementById('result-count');
+      var emptyState = document.getElementById('empty-state');
+      var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.fbtn[data-filter]'));
+      var activeCat = 'all';
 
       function applyFilters() {
-        var query = searchInput.value.trim().toLowerCase();
+        var q = searchInput.value.trim().toLowerCase();
+        searchBox.classList.toggle('has-value', q.length > 0);
         var visible = 0;
 
-        searchBox.classList.toggle('has-value', query.length > 0);
-
-        cards.forEach(function (card) {
-          var cat = card.getAttribute('data-category');
-          var haystack = (
-            (card.getAttribute('data-keywords') || '') + ' ' +
-            card.textContent
-          ).toLowerCase();
-
-          var catOk = activeFilter === 'all' || cat === activeFilter;
-          var queryOk = !query || haystack.indexOf(query) !== -1;
-          var show = catOk && queryOk;
-
-          card.hidden = !show;
-          if (show) visible++;
+        TOOLS.forEach(function (t) {
+          var hay = [t.title, t.shortTitle, t.file, t.desc, t.keywords, t.tags.join(' '), catById[t.category].title].join(' ').toLowerCase();
+          var ok = (activeCat === 'all' || t.category === activeCat) && (!q || hay.indexOf(q) >= 0);
+          if (ok) visible++;
+          shelvesHost.querySelectorAll('.book[data-tool="' + t.id + '"]').forEach(function (el) { el.classList.toggle('dim', !ok); });
+          var li = shelvesHost.querySelector('[data-li="' + t.id + '"]');
+          if (li) li.classList.toggle('dim', !ok);
         });
 
-        resultCount.textContent = '顯示 ' + visible + ' / ' + totalCount + ' 個工具';
+        CATEGORIES.forEach(function (c) {
+          var sec = document.getElementById('c-' + c.id);
+          if (sec) sec.hidden = (activeCat !== 'all' && activeCat !== c.id);
+        });
+
+        filterBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-filter') === activeCat ? 'true' : 'false');
+        });
+        resultCount.textContent = '符合 ' + visible + ' / ' + TOOLS.length + ' 款工具';
         emptyState.hidden = visible !== 0;
       }
 
-      filterBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          activeFilter = btn.getAttribute('data-filter') || 'all';
-          filterBtns.forEach(function (b) {
-            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-          });
-          applyFilters();
-        });
+      document.querySelector('.filters').addEventListener('click', function (e) {
+        var r = e.target.closest('[data-reset]');
+        if (r) { searchInput.value = ''; activeCat = 'all'; applyFilters(); return; }
+        var b = e.target.closest('.fbtn[data-filter]');
+        if (!b) return;
+        activeCat = b.getAttribute('data-filter') || 'all';
+        applyFilters();
       });
-
+      document.getElementById('reset-empty').addEventListener('click', function () {
+        searchInput.value = ''; activeCat = 'all'; applyFilters(); searchInput.focus();
+      });
       searchInput.addEventListener('input', applyFilters);
-
       clearBtn.addEventListener('click', function () {
-        searchInput.value = '';
-        applyFilters();
-        searchInput.focus();
+        searchInput.value = ''; applyFilters(); searchInput.focus();
       });
-
-      resetBtn.addEventListener('click', function () {
-        searchInput.value = '';
-        activeFilter = 'all';
-        filterBtns.forEach(function (b) {
-          b.setAttribute('aria-pressed', b.getAttribute('data-filter') === 'all' ? 'true' : 'false');
-        });
-        applyFilters();
-        searchInput.focus();
-      });
-
       document.addEventListener('keydown', function (e) {
         if (e.key === '/' && document.activeElement !== searchInput && !e.metaKey && !e.ctrlKey && !e.altKey) {
           var tag = document.activeElement && document.activeElement.tagName;
-          if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-            e.preventDefault();
-            searchInput.focus();
-          }
-        } else if (e.key === 'Escape' && document.activeElement === searchInput) {
-          searchInput.value = '';
-          applyFilters();
-          searchInput.blur();
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); searchInput.focus(); }
+        } else if (e.key === 'Escape') {
+          if (detail.classList.contains('open')) closeToShelf();
+          else if (document.activeElement === searchInput) { searchInput.value = ''; applyFilters(); searchInput.blur(); }
         }
       });
+
+      /* Slide-over detail drawer */
+      var detail = document.getElementById('detail');
+      var detailBody = document.getElementById('detail-body');
+      var detailTitle = document.getElementById('detail-title');
+      var baseTitle = document.title;
+      var openedInPage = false;
+
+      function renderDetail(t) {
+        var cat = catById[t.category];
+        var sameCat = TOOLS.filter(function (x) { return x.category === t.category; });
+        var i = sameCat.indexOf(t);
+        var prev = sameCat[i - 1], next = sameCat[i + 1];
+
+        detailBody.innerHTML =
+          '<div class="detail-hero">' +
+            '<div class="cover">' + spineHtml(t).replace(/<button/, '<div').replace(/<\/button>$/, '</div>') + '</div>' +
+            '<div><div class="series-line">' + esc(cat.title) + '・' + esc(cat.en) + '</div>' +
+            '<h2>' + esc(t.title) + '</h2>' +
+            '<div class="chips">' +
+              '<span class="chip genre">' + esc(cat.title) + '</span>' +
+              '<span class="chip">' + esc(t.kind) + '</span>' +
+              t.tags.filter(function (tg) { return tg !== t.kind; }).map(function (tg) { return '<span class="chip">#' + esc(tg) + '</span>'; }).join('') +
+            '</div>' +
+            '<div class="detail-facts">' +
+              '<div><small>分類</small><b>' + esc(cat.title) + '</b></div>' +
+              '<div><small>執行方式</small><b>純瀏覽器本機運行</b></div>' +
+              '<div><small>檔案名稱</small><b style="font-family:var(--font-mono);font-size:.82rem">' + esc(t.file) + '</b></div>' +
+            '</div></div>' +
+          '</div>' +
+          '<p class="detail-text" style="margin-top:1.1rem">' + esc(t.desc) + '</p>' +
+          '<div class="detail-actions">' +
+            '<a class="btn-primary" href="' + esc(t.href) + '">立即開啟工具 ↗</a>' +
+            '<a class="btn-outline" href="' + esc(t.href) + '" target="_blank" rel="noopener noreferrer">於新分頁開啟 ↗</a>' +
+          '</div>' +
+          '<div class="detail-related"><h3>同分類工具書架（' + sameCat.length + ' 款）</h3>' +
+            '<div class="mini-shelf">' + sameCat.map(function (x) { return spineHtml(x, x === t ? 'current' : ''); }).join('') + '</div>' +
+            '<div class="shelf-plank"></div>' +
+            '<div class="detail-nav">' +
+              (prev ? '<button class="btn-outline" type="button" data-tool="' + esc(prev.id) + '">← ' + esc(prev.shortTitle) + '</button>' : '<span></span>') +
+              (next ? '<button class="btn-outline" type="button" data-tool="' + esc(next.id) + '">' + esc(next.shortTitle) + ' →</button>' : '<span></span>') +
+            '</div></div>';
+
+        detailTitle.textContent = t.shortTitle;
+        document.title = t.title + '｜森千琉實用小工具';
+        detail.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        detail.querySelector('.detail-panel').scrollTop = 0;
+      }
+
+      function closeDetail() {
+        detail.classList.remove('open');
+        document.body.style.overflow = '';
+        document.title = baseTitle;
+      }
+      function route() {
+        var h = location.hash.replace(/^#/, '');
+        var m = h.match(/^t=(.+)$/);
+        if (m && byId[decodeURIComponent(m[1])]) { renderDetail(byId[decodeURIComponent(m[1])]); return; }
+        closeDetail();
+      }
+      function openTool(id) { openedInPage = true; location.hash = 't=' + encodeURIComponent(id); }
+      function closeToShelf() { history.replaceState(null, '', location.pathname + location.search); route(); }
+      function back() {
+        var same = false;
+        try { same = document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+        if ((openedInPage || same) && history.length > 1) history.back();
+        else closeToShelf();
+      }
+
+      document.addEventListener('click', function (e) {
+        var tk = e.target.closest && e.target.closest('[data-tool]');
+        if (tk) { e.preventDefault(); openTool(tk.getAttribute('data-tool')); return; }
+        if (e.target.closest && e.target.closest('[data-close-back]')) { e.preventDefault(); back(); return; }
+        if (e.target.closest && e.target.closest('[data-close-shelf]')) { e.preventDefault(); closeToShelf(); }
+      });
+      window.addEventListener('hashchange', route);
+      route();
+
+      /* Back button & Back to top */
+      var backBtn = document.getElementById('tools-back-btn');
+      if (backBtn) {
+        backBtn.addEventListener('click', function (e) {
+          var sameOrigin = false;
+          try { sameOrigin = document.referrer && (new URL(document.referrer).hostname === 'hsiulung.github.io' || new URL(document.referrer).origin === location.origin); } catch (err) {}
+          if (sameOrigin && history.length > 1) { e.preventDefault(); history.back(); }
+        });
+      }
+      var topBtn = document.getElementById('back-to-top');
+      function syncTop() { topBtn.classList.toggle('is-visible', (window.scrollY || window.pageYOffset || 0) > 280); }
+      topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      window.addEventListener('scroll', syncTop, { passive: true });
+      syncTop();
 
       applyFilters();
     })();
