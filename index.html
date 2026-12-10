@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>實用工具｜森千琉｜創作與數位基地</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2324201c'/><path d='M19 6a10 10 0 1 0 7 17 8 8 0 1 1-7-17z' fill='%23e8d8b0'/></svg>">
-  <meta name="description" content="13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股投資試算與計時專注。採用森千琉作品書房設計與互動介面。">
+  <meta name="description" content="森千琉的實用網頁小工具集。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
@@ -469,12 +469,6 @@
     <section class="masthead">
       <p class="kicker">UTILITIES · LOCAL-FIRST WEB TOOLS</p>
       <h1>實用網頁小工具集</h1>
-      <p class="lead-short">13 款純瀏覽器本機執行的單頁 HTML 工具，涵蓋創作文書、台股投資試算與計時專注。無須安裝、資料不離本機；沿用小說創作分館的書架操作方式，點擊工具書背可先看簡介，或於下方清單直接開啟。</p>
-      <div class="fact-row">
-        <span><strong>3</strong> 大分類</span>
-        <span><strong>13</strong> 款單頁工具</span>
-        <span>本機執行不上傳</span>
-      </div>
     </section>
 
     <div class="filters" aria-label="工具搜尋與分類篩選">
@@ -487,14 +481,14 @@
           <span class="kbd-hint" aria-hidden="true">/</span>
           <button id="clear-search" class="clear-search" type="button" aria-label="清除搜尋">×</button>
         </div>
-        <span id="result-count" class="filter-count">顯示 13 / 13 款工具</span>
+        <span id="result-count" class="filter-count"></span>
       </div>
       <div class="filter-row" role="group" aria-label="工具分類篩選">
         <span>分類</span>
-        <button class="fbtn" type="button" data-filter="all" aria-pressed="true">全部 (13)</button>
-        <button class="fbtn" type="button" data-filter="writing" aria-pressed="false">創作文書 (7)</button>
-        <button class="fbtn" type="button" data-filter="finance" aria-pressed="false">台股投資試算 (4)</button>
-        <button class="fbtn" type="button" data-filter="timer" aria-pressed="false">計時與專注 (2)</button>
+        <button class="fbtn" type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button class="fbtn" type="button" data-filter="writing" aria-pressed="false">創作文書</button>
+        <button class="fbtn" type="button" data-filter="finance" aria-pressed="false">台股投資試算</button>
+        <button class="fbtn" type="button" data-filter="timer" aria-pressed="false">計時與專注</button>
         <button class="fbtn" type="button" data-reset>清除條件</button>
       </div>
     </div>
@@ -781,7 +775,7 @@
         var list = TOOLS.filter(function (t) { return t.category === c.id; });
         return '<section class="shelf-series" id="c-' + esc(c.id) + '" data-cat="' + esc(c.id) + '">' +
           '<div class="shelf-head"><h2>' + esc(c.title) + '</h2><span class="en">' + esc(c.en) + '</span>' +
-          '<span class="meta">' + list.length + ' 款單頁工具</span></div>' +
+          '</div>' +
           '<p class="shelf-desc">' + esc(c.desc) + '</p>' +
           '<div class="shelf">' + list.map(function (t) { return spineHtml(t); }).join('') + '</div>' +
           '<div class="shelf-plank"></div>' +
@@ -830,7 +824,7 @@
         filterBtns.forEach(function (b) {
           b.setAttribute('aria-pressed', b.getAttribute('data-filter') === activeCat ? 'true' : 'false');
         });
-        resultCount.textContent = '符合 ' + visible + ' / ' + TOOLS.length + ' 款工具';
+        resultCount.textContent = '';
         emptyState.hidden = visible !== 0;
       }
 
